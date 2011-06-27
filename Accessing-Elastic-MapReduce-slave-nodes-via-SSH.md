@@ -1,12 +1,12 @@
 Start by getting the DNS name of your master node:
 
     you@localhost: emr --describe j-JOBFLOWID | grep MasterPublicDnsName | cut -d'"' -f4
-    ec2-0-0-0-0.us-west-1.compute.amazonaws.com
+    your-master.amazonaws.com
 
 Copy your private SSH key to it:
 
     you@localhost: $EMR_PRIVATE_KEY = /your/emr/private/key.pem
-    you@localhost: scp -i $EMR_PRIVATE_KEY $EMR_PRIVATE_KEY hadoop@ec2-0-0-0-0.us-west-1.compute.amazonaws.com:key.pem
+    you@localhost: scp -i $EMR_PRIVATE_KEY $EMR_PRIVATE_KEY hadoop@your-master.amazonaws.com:key.pem
 
 SSH to the master node:
 
