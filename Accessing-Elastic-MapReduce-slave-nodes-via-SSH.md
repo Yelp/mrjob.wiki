@@ -21,7 +21,7 @@ You can now SSH to slave nodes from the master:
 
     hadoop@ip-of-master: ssh hadoop@10.168.0.0
 
-You can now view the log files in `/mnt/var/log/hadoop`:
+The log files are in `/mnt/var/log/hadoop`:
 
     hadoop@ip-of-slave-1: ls /mnt/var/log/hadoop
     hadoop-hadoop-datanode-ip-10-168-79-191.us-west-1.compute.internal.log
