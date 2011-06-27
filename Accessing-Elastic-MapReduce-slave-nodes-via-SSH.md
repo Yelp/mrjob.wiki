@@ -9,7 +9,7 @@ Start by getting the DNS name of your master node:
 
 SSH to the master node with agent forwarding enabled:
 
-    you@localhost: ssh -A $EMR_PRIVATE_KEY hadoop@ec2-0-0-0-0.us-west-1.compute.amazonaws.com
+    you@localhost: ssh -A hadoop@ec2-0-0-0-0.us-west-1.compute.amazonaws.com
 
 Get the IPs of the slave nodes:
 
