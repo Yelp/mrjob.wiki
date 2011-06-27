@@ -14,9 +14,9 @@ SSH to the master node:
 
 Get the IPs of the slave nodes:
 
-    hadoop@ip-of-master: hadoop dfsadmin -report | grep Name
-    Name: 10.168.0.0:9200
-    Name: 10.168.0.1:9200
+    hadoop@ip-of-master: hadoop dfsadmin -report | grep ^Name | cut -f2 -d: | cut -f2 -d' '
+    10.168.0.0
+    10.168.0.1
 
 Fix the permissions on the key:
 
