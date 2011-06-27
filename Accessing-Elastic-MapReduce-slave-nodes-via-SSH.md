@@ -1,16 +1,15 @@
+Start by adding your EMR identity to your SSH agent:
+
+    you@localhost: ssh-add /your/emr/private/key.pem
+
 Start by getting the DNS name of your master node:
 
     you@localhost: emr --describe j-JOBFLOWID | grep MasterPublicDnsName | cut -d'"' -f4
     your-master.amazonaws.com
 
-Copy your private SSH key to it:
+SSH to the master node with agent forwarding enabled:
 
-    you@localhost: $EMR_PRIVATE_KEY = /your/emr/private/key.pem
-    you@localhost: scp -i $EMR_PRIVATE_KEY $EMR_PRIVATE_KEY hadoop@your-master.amazonaws.com:key.pem
-
-SSH to the master node:
-
-    you@localhost: ssh -i $EMR_PRIVATE_KEY hadoop@ec2-0-0-0-0.us-west-1.compute.amazonaws.com
+    you@localhost: ssh -A $EMR_PRIVATE_KEY hadoop@ec2-0-0-0-0.us-west-1.compute.amazonaws.com
 
 Get the IPs of the slave nodes:
 
@@ -18,13 +17,9 @@ Get the IPs of the slave nodes:
     10.168.0.0
     10.168.0.1
 
-Fix the permissions on the key:
+You can now SSH to slave nodes from the master:
 
-    hadoop@ip-of-master: chmod 600 key.pem
-
-For each slave node, SSH in as you did to the master, using the key you copied:
-
-    hadoop@ip-of-master: ssh -i key.pem hadoop@10.168.0.0
+    hadoop@ip-of-master: ssh hadoop@10.168.0.0
 
 You can now view the log files in `/mnt/var/log/hadoop`:
 
