@@ -20,11 +20,11 @@ Get the IPs of the slave nodes:
 
 Fix the permissions on the key:
 
-    >> chmod 600 key.pem
+    hadoop@ip-of-master: chmod 600 key.pem
 
 For each slave node, SSH in as you did to the master, using the key you copied:
 
-    >> ssh -i key.pem hadoop@10.168.0.0
+    hadoop@ip-of-master: ssh -i key.pem hadoop@10.168.0.0
 
 You can now view the log files in `/mnt/var/log/hadoop`:
 
