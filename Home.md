@@ -1,3 +1,5 @@
+## FAQ
+
 * **I want the cutting edge version! Which branch should I track?**  
     The `development-v0.2.x` branch is only being used for bug fixes on the v0.2.x series. The next major version, v0.3.x,
     is on `development`. It contains several major changes that have not been explicitly documented as changes from v0.2.x,
