@@ -1,4 +1,4 @@
-
+The page tracks ideas for the mrjob sprint at Pycon 2013
 # Tasks (good for beginners)
 1. [Java stack trace parsing should catch "Caused by..."](https://github.com/Yelp/mrjob/issues/500)
 2. [CSV Output protocol](https://github.com/Yelp/mrjob/issues/444)
