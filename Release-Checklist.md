@@ -5,6 +5,7 @@
   * Some warnings are acceptable; use your own judgment
 * do final code review of diff from last release:
   * `git diff v0.x.y master`
+  * use Compare view on GitHub if GitHub's web interface can handle it
 * update `CHANGES.txt`
 * update `whats-new.rst`
 * check `git log` for any contributors we missed:
