@@ -12,7 +12,9 @@
   * `git log --pretty=format:"%an <%ae>" | sort | uniq | sort -k 2`
 * build docs, and proofread changes:
   * `cd docs; pip install -r requirements.txt; make html`
-* push to `master`, tag on GitHub
+* push to `master`, tag on GitHub:
+  * git tag -a v0.x.y; git push upstream v0.x.y
+  * (tag contents should match `CHANGES.txt`)
 * upload to PyPI
 * build docs and upload them to PyPI
 * update `mrjob.__version__` in `master` to be the next dev version
