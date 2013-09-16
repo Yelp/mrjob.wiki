@@ -8,7 +8,7 @@
 * update `CHANGES.txt`
 * update `whats-new.rst`
 * check `git log` for any contributors we missed:
-  * `git log v0.4 --pretty=format:"%an <%ae>" | sort | uniq`
+  * `git log v0.4 --pretty=format:"%an <%ae>" | sort | uniq | sort -k 2`
 * verify that docs build properly
 * push to `master`, tag on GitHub
 * upload to PyPI
