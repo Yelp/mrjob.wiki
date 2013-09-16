@@ -1,9 +1,14 @@
 * update `mrjob.__version__` in `mrjob/__init__.py`
-* `pyflakes` and `pep8`ify
-* do final code review of diff from last release
+* Style checks:
+  * Run `pyflakes $(find . -name '*.py')`
+  * Run `pep8`
+  * Some warnings are acceptable; use your own judgment
+* do final code review of diff from last release:
+  * `git diff v0.x.y master`
 * update `CHANGES.txt`
 * update `whats-new.rst`
-* check `git log` for any contributors we missed
+* check `git log` for any contributors we missed:
+  * `git log v0.4 --pretty=format:"%an <%ae>" | sort | uniq`
 * verify that docs build properly
 * push to `master`, tag on GitHub
 * upload to PyPI
