@@ -9,7 +9,8 @@
 * update `whats-new.rst`
 * check `git log` for any contributors we missed:
   * `git log --pretty=format:"%an <%ae>" | sort | uniq | sort -k 2`
-* verify that docs build properly
+* build docs, and proofread changes:
+  * `cd docs; pip install -r requirements.txt; make html`
 * push to `master`, tag on GitHub
 * upload to PyPI
 * build docs and upload them to PyPI
