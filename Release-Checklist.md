@@ -16,5 +16,7 @@
   * git tag -a v0.x.y; git push upstream v0.x.y
   * (copy tag contents from `CHANGES.txt`)
 * upload to PyPI
+  * `python setup.py sdist upload`
 * build docs and upload them to PyPI
+  * `python setup.py upload_sphinx`
 * update `mrjob.__version__` in `master` to be the next dev version
