@@ -2,6 +2,7 @@
 * Style checks:
   * Run `pyflakes $(find . -name '*.py')`
   * Run `pep8`
+    * `pep8 mrjob --ignore=E501 --exclude=examples` is good enough
   * Some warnings are acceptable; use your own judgment
 * do final code review of diff from last release:
   * `git diff v0.x.y master`
