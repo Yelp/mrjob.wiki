@@ -12,6 +12,7 @@
 * update copyright notices in header comments
 * check `git log` for any contributors we missed:
   * `git log --pretty=format:"%an <%ae>" | sort | uniq | sort -k 2`
+* make sure new features in docs are called out with `.. versionadded`
 * build docs, and proofread changes:
   * `cd docs; pip install -r requirements.txt; make html`
 * push to `master`, tag on GitHub:
