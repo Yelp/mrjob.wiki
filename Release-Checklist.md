@@ -1,7 +1,7 @@
 * Style checks:
   * Run `pyflakes $(find . -name '*.py')`
   * Run `pep8`
-    * `pep8 mrjob --ignore=E501 --exclude=examples,.#*` is good enough
+    * `pep8 mrjob --ignore=E126,E501 --exclude=examples,.#*` is good enough
   * Some warnings are acceptable; use your own judgment
 * check `git log` for any contributors we missed:
   * `git log --pretty=format:"%an <%ae>" | sort | uniq | sort -k 2`
