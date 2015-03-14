@@ -10,6 +10,7 @@
   * use Compare view on GitHub if GitHub's web interface can handle it
 * update `CHANGES.txt`
   * check against version milestone on GitHub
+    * if available, use issue numbers rather than pull request numbers
   * check against diff
 * update `docs/whats-new.rst`
 * make sure new features in docs are called out with `.. versionadded`
