@@ -3,14 +3,14 @@
   * Run `pep8`
     * `pep8 mrjob --ignore=E501 --exclude=examples` is good enough
   * Some warnings are acceptable; use your own judgment
+* check `git log` for any contributors we missed:
+  * `git log --pretty=format:"%an <%ae>" | sort | uniq | sort -k 2`
+* update copyright notices in header comments
 * do final code review of diff from last release:
   * `git diff v0.x.y master`
   * use Compare view on GitHub if GitHub's web interface can handle it
 * update `CHANGES.txt`
 * update `docs/whats-new.rst`
-* check `git log` for any contributors we missed:
-  * `git log --pretty=format:"%an <%ae>" | sort | uniq | sort -k 2`
-* update copyright notices in header comments
 * make sure new features in docs are called out with `.. versionadded`
 * update `mrjob.__version__` in `mrjob/__init__.py`
 * build docs, and proofread changes:
