@@ -1,4 +1,3 @@
-* update `mrjob.__version__` in `mrjob/__init__.py`
 * Style checks:
   * Run `pyflakes $(find . -name '*.py')`
   * Run `pep8`
@@ -13,6 +12,7 @@
 * check `git log` for any contributors we missed:
   * `git log --pretty=format:"%an <%ae>" | sort | uniq | sort -k 2`
 * make sure new features in docs are called out with `.. versionadded`
+* update `mrjob.__version__` in `mrjob/__init__.py`
 * build docs, and proofread changes:
   * `cd docs; pip install -r requirements.txt; make html`
 * push to `master`, tag on GitHub:
