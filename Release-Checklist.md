@@ -9,6 +9,8 @@
   * `git diff v0.x.y master`
   * use Compare view on GitHub if GitHub's web interface can handle it
 * update `CHANGES.txt`
+  * check against version milestone on GitHub
+  * check against diff
 * update `docs/whats-new.rst`
 * make sure new features in docs are called out with `.. versionadded`
 * update `mrjob.__version__` in `mrjob/__init__.py`
