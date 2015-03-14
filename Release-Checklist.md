@@ -8,9 +8,9 @@
   * use Compare view on GitHub if GitHub's web interface can handle it
 * update `CHANGES.txt`
 * update `docs/whats-new.rst`
-* update copyright notices in header comments
 * check `git log` for any contributors we missed:
   * `git log --pretty=format:"%an <%ae>" | sort | uniq | sort -k 2`
+* update copyright notices in header comments
 * make sure new features in docs are called out with `.. versionadded`
 * update `mrjob.__version__` in `mrjob/__init__.py`
 * build docs, and proofread changes:
