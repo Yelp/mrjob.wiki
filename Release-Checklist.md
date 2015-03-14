@@ -2,7 +2,6 @@
   * Run `pyflakes $(find . -name '*.py')`
   * Run `pep8 mrjob --exclude=examples,.#* | grep -v '^mrjob/parse.py:.* E501 '`
     * use `# noqa` to mark exceptions we want to keep
-  * Some warnings are acceptable; use your own judgment
 * check `git log` for any contributors we missed:
   * `git log --pretty=format:"%an <%ae>" | sort | uniq | sort -k 2`
 * update copyright notices in header comments
