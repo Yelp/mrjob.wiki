@@ -1,5 +1,5 @@
 * Style checks:
-  * Run `pyflakes $(find . -name '*.py')`
+  * Run `pyflakes $(find mrjob tests -name '*.py')`
   * Run `pep8 mrjob --ignore E114,E116,E266,E731 --exclude=examples,.#* | grep -v '^mrjob/parse.py:.* E501 '`
     * use `# noqa` to mark exceptions we want to keep
 * check `git log` for any contributors we missed:
