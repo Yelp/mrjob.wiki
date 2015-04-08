@@ -19,8 +19,7 @@
 * build docs, and proofread changes:
   * `pip install -r docs/requirements.txt; python setup.py build_sphinx`
 * make sure PyPI can handle `README.rst`
-  * `pip install docutils==0.8`
-  * `rst2html.py --strict README.rst`
+  * `rst2html.py --halt=warning README.rst`
 * push to `master`, tag on GitHub:
   * git tag -a v0.x.y; git push upstream v0.x.y
   * (copy tag contents from `CHANGES.txt`)
