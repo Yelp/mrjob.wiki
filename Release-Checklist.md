@@ -28,3 +28,4 @@
 * build docs and upload them to PyPI
   * `python setup.py upload_sphinx`
 * update `mrjob.__version__` in `master` to be the next dev version
+* update "Stable Version" in `README.rst` to be the current version
