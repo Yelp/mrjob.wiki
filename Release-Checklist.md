@@ -16,7 +16,7 @@
 * make sure new features in docs are called out with `.. versionadded`
 * update `mrjob.__version__` in `mrjob/__init__.py`
 * build docs, and proofread changes:
-  * `cd docs; pip install -r requirements.txt; make html`
+  * `pip install -r docs/requirements.txt; python setup.py build_sphinx`
 * push to `master`, tag on GitHub:
   * git tag -a v0.x.y; git push upstream v0.x.y
   * (copy tag contents from `CHANGES.txt`)
