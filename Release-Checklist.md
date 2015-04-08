@@ -19,14 +19,16 @@
 * build docs, and proofread changes:
   * `pip install -r docs/requirements.txt; python setup.py build_sphinx`
 * make sure PyPI can handle `README.rst`
+  * `pip install docutils==0.8`
   * `rst2html.py --halt=warning README.rst`
 * push to `master`, tag on GitHub:
   * git tag -a v0.x.y; git push upstream v0.x.y
   * (copy tag contents from `CHANGES.txt`)
 * upload to PyPI
   * `python setup.py sdist upload`
+* double-check that PyPI can handle `README.rst`
+  * `python setup.py sdist register --strict`
+    * if this fails, edit `README.rst` and try again it works (no need to commit)
 * build docs and upload them to PyPI
   * `python setup.py upload_sphinx`
 * update `mrjob.__version__` in `master` to be the next dev version
-
-If a package description is broken on PyPI, you can always fix it with `python setup.py register --strict` (you don't have to remove the release and re-upload it).
