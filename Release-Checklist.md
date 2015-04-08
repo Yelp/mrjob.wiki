@@ -15,6 +15,7 @@
 * update `docs/whats-new.rst`
 * make sure new features in docs are called out with `.. versionadded`
 * update `mrjob.__version__` in `mrjob/__init__.py`
+* update "Stable Version" in `README.rst` to be the current version
 * build docs, and proofread changes:
   * `pip install -r docs/requirements.txt; python setup.py build_sphinx`
 * make sure PyPI can handle `README.rst`
@@ -28,4 +29,5 @@
 * build docs and upload them to PyPI
   * `python setup.py upload_sphinx`
 * update `mrjob.__version__` in `master` to be the next dev version
-* update "Stable Version" in `README.rst` to be the current version
+
+If a package description is broken on PyPI, you can always fix it with `python setup.py register` (you don't have to remove the release and re-upload it).
