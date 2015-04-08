@@ -30,4 +30,4 @@
   * `python setup.py upload_sphinx`
 * update `mrjob.__version__` in `master` to be the next dev version
 
-If a package description is broken on PyPI, you can always fix it with `python setup.py register` (you don't have to remove the release and re-upload it).
+If a package description is broken on PyPI, you can always fix it with `python setup.py register --strict` (you don't have to remove the release and re-upload it).
