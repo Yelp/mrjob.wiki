@@ -24,7 +24,7 @@
 * push to `master`, tag on GitHub:
   * git tag -a v0.x.y; git push upstream v0.x.y
   * (copy tag contents from `CHANGES.txt`)
-* double-check that tests pass (either wait for Travis CI, or run `tox`)
+* double-check that tests pass (either wait for [Travis CI](https://travis-ci.org/Yelp/mrjob), or run `tox`)
 * upload to PyPI
   * `python setup.py sdist upload`
 * double-check that PyPI can handle `README.rst`
