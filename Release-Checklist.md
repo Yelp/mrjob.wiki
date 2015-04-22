@@ -33,3 +33,4 @@
 * build docs and upload them to PyPI
   * `python setup.py upload_sphinx`
 * update `mrjob.__version__` in `master` to be the next dev version
+* announce on [mrjob Google Group](https://groups.google.com/forum/#!topic/mrjob)
