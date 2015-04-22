@@ -22,7 +22,7 @@
   * `pip install docutils==0.8`
   * `rst2html.py --halt=warning README.rst`
 * push to `master`, tag on GitHub:
-  * git tag -a v0.x.y; git push upstream v0.x.y
+  * `git tag -a v0.x.y; git push upstream v0.x.y`
   * (copy tag contents from `CHANGES.txt`)
 * double-check that tests pass (either wait for [Travis CI](https://travis-ci.org/Yelp/mrjob?branch=master), or run `tox`)
 * upload to PyPI
