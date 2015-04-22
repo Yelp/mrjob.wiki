@@ -28,7 +28,8 @@
   * `python setup.py sdist upload`
 * double-check that PyPI can handle `README.rst`
   * `python setup.py sdist register --strict`
-    * if this fails, edit `README.rst` and try again it works (no need to commit)
+    * if this fails, edit `README.rst` and try again until it works (no need to commit)
+  * **do not delete your release from PyPI** in an attempt to fix the README; it will not let you re-upload the release; just use `register`.
 * build docs and upload them to PyPI
   * `python setup.py upload_sphinx`
 * update `mrjob.__version__` in `master` to be the next dev version
