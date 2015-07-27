@@ -1,5 +1,6 @@
 (You'll want to do all this in a virtualenv so that you can use `pip`.)
 
+* Hand-test
 * Style checks:
   * Run `pyflakes $(find mrjob tests -name '*.py')`
   * Run `pep8 mrjob --ignore E114,E116,E266,E731 --exclude=examples,.#* | grep -v '^mrjob/parse.py:.* E501 '`
