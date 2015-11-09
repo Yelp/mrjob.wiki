@@ -30,6 +30,7 @@
   * `git tag -a v0.x.y; git push upstream v0.x.y`
   * (copy tag contents from `CHANGES.txt`)
 * upload to PyPI:
+  * `pip install wheel`
   * `python setup.py sdist bdist_wheel upload`
   * `python setup.py sdist upload`
 * try installing the new version: `pip install --upgrade mrjob`
