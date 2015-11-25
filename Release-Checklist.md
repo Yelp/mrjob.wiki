@@ -41,6 +41,6 @@
   * `pip install -r docs/requirements.txt`
   * `python setup.py build_sphinx`
   * `python setup.py upload_sphinx`
-* update `mrjob.__version__` in `master` to be the next dev version (`v0.a.b.dev0`)
+* update `mrjob.__version__` in `master` to be the next dev version (`v0.w.z.dev0`)
 * close [milestone on GitHub](https://github.com/Yelp/mrjob/milestones) for the version you just released
 * announce on [mrjob Google Group](https://groups.google.com/forum/#!forum/mrjob)
