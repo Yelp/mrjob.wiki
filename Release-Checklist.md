@@ -3,8 +3,7 @@
 * hand-test
 * style checks:
   * run `pyflakes $(find mrjob tests -name '*.py')`
-  * run `pep8 mrjob --ignore E114,E116,E266,E731 --exclude=examples,.#* | grep -v '^mrjob/parse.py:.* E501 '`
-    * use `# noqa` to mark exceptions we want to keep
+  * run `pep8 mrjob --ignore E114,E116,E266,E731 --exclude=examples,.#*
 * check `git log` for any contributors we missed:
   * `git log --pretty=format:"%an <%ae>" | sort | uniq | sort -k 2`
 * update copyright notices in header comments
