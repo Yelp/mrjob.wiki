@@ -26,8 +26,8 @@
 * push to `master`
 * double-check that tests pass (either wait for [Travis CI](https://travis-ci.org/Yelp/mrjob?branch=master), or run `tox`)
 * tag on GitHub:
-  * `git tag -a v0.x.y; git push upstream v0.x.y`
-  * (copy tag contents from `CHANGES.txt`)
+  * `git tag -a v0.x.y` (copy tag contents from `CHANGES.txt`)
+  * git push upstream v0.x.y`
 * upload to PyPI:
   * `pip install wheel`
   * `python setup.py sdist bdist_wheel upload`
