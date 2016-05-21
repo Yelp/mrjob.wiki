@@ -3,7 +3,7 @@
 * hand-test
 * style checks:
   * run `pyflakes $(find mrjob tests -name '*.py')`
-  * run `pep8 mrjob --ignore E114,E116,E266,E731 --exclude=examples,.#*`
+  * run `pep8 mrjob tests --ignore E114,E116,E266,E731 --exclude=examples,test_parse.py,.#*`
 * check `git log` for any contributors we missed:
   * `git log --pretty=format:"%an <%ae>" | sort | uniq | sort -k 2`
 * update copyright notices in header comments
