@@ -7,7 +7,7 @@
 * check `git log` for any contributors we missed:
   * `git log --pretty=format:"%an <%ae>" | sort | uniq | sort -k 2`
 * find files with out-of-date copyright notices and update:
-  * `grep -L 201X $(git diff v0.x.y --name-only mrjob tests setup.py)`
+  * `grep -L 201<x> $(git diff v0.x.y --name-only mrjob tests setup.py)`
 * do final code review of diff from last release:
   * `git diff v0.x.y master`
   * use Compare view on GitHub if GitHub's web interface can handle it
