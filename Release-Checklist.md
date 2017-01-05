@@ -29,6 +29,7 @@
 * tag on GitHub:
   * `git tag -a v0.x.y` (copy tag contents from `CHANGES.txt`)
   * `git push upstream v0.x.y`
+* remove files not checked in: `git clean -fdx` (otherwise these may end up in the wheel file we upload to PyPI)
 * upload to PyPI:
   * `pip install wheel`
   * `python setup.py sdist bdist_wheel upload`
