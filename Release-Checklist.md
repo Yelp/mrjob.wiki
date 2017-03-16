@@ -9,7 +9,7 @@
 * find files with out-of-date copyright notices and update:
   * `grep -L 201<x> $(git diff v0.x.y --name-only mrjob tests setup.py)`
 * do final code review of diff from last release:
-  * `git diff v0.x.y master`
+  * `git diff v0.x.y`
   * use Compare view on GitHub if GitHub's web interface can handle it
 * update `CHANGES.txt`
   * check against version milestone on GitHub
