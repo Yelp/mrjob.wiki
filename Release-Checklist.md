@@ -6,8 +6,9 @@
   * run (in Python 2) `pep8 mrjob tests --ignore E114,E116,E266,E731 --exclude=examples,_vendor,test_parse.py,.#*`
 * check `git log` for any contributors we missed:
   * `git log v0.x.y.. --pretty=format:"%an <%ae>" | sort | uniq | sort -k 2`
+     * (`v0.x.y` is the most recent release)
 * find files with out-of-date copyright notices and update:
-  * `grep -L 201<x> $(git diff v0.x.y --name-only mrjob tests setup.py)`
+  * `grep -L 2018 $(git diff v0.x.y --name-only mrjob tests setup.py)`
 * do final code review of diff from last release:
   * `git diff v0.x.y`
   * use Compare view on GitHub if GitHub's web interface can handle it
