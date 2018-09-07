@@ -39,6 +39,6 @@
   * `python setup.py sdist register --strict`
     * if this fails, edit `README.rst` and try again until it works (no need to commit)
   * **do not delete your release from PyPI** in an attempt to fix the README; it will not let you re-upload the tarball. Just use `register`.
-* update `mrjob.__version__` in `master` to be the next dev version (`v0.w.z.dev0`)
+* update `mrjob.__version__` in `mrjob/__init__.py` to be the next dev version (`v0.w.z.dev0`) and push to upstream
 * close [milestone on GitHub](https://github.com/Yelp/mrjob/milestones) for the version you just released
 * announce on [mrjob Google Group](https://groups.google.com/forum/#!forum/mrjob)
