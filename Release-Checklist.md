@@ -8,7 +8,7 @@
   * `git log v0.x.y.. --pretty=format:"%an <%ae>" | sort | uniq | sort -k 2`
      * (`v0.x.y` is the most recent release)
 * find files with out-of-date copyright notices and update:
-  * `grep -L 2018 $(git diff v0.x.y --name-only mrjob tests setup.py | grep -v _vendor)`
+  * `grep -L 2018 $(git diff v0.x.y --name-only mrjob tests setup.py)`
 * do final code review of diff from last release:
   * `git diff v0.x.y`
   * use Compare view on GitHub if GitHub's web interface can handle it
