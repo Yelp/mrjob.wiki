@@ -34,7 +34,7 @@
 * upload to PyPI:
   * `pip install wheel`
   * `python setup.py sdist bdist_wheel upload`
-* try installing the new version: `pip install --upgrade mrjob`
+* try installing the new version: `pip install --no-cache-dir --upgrade mrjob`
 * double-check that PyPI can handle `README.rst`
   * `python setup.py sdist register --strict`
     * if this fails, edit `README.rst` and try again until it works (no need to commit)
