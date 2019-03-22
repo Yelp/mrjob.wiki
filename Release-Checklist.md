@@ -1,5 +1,7 @@
 (You'll want to do all this in a virtualenv so that you can use `pip`.)
 
+* ensure that any new packages or non-Python files are added to `setup.py`
+  * `git diff v0.x.y --name-only --diff-filter=A`
 * hand-test
 * style checks:
   * run (in Python 2) `pyflakes $(find mrjob tests -name '*.py')`
