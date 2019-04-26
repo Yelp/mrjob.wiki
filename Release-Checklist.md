@@ -33,14 +33,19 @@
   * `git tag -a v0.x.y` (copy tag contents from `CHANGES.txt`)
   * `git push upstream v0.x.y`
 * remove files not checked in: `git clean -fdx` (otherwise these may end up in the wheel file we upload to PyPI)
-* upload to PyPI:
+* build the library:
   * `pip install wheel`
-  * `python setup.py sdist bdist_wheel upload`
-* try installing the new version: `pip install --no-cache-dir --upgrade mrjob`
-* double-check that PyPI can handle `README.rst`
-  * `python setup.py sdist register --strict`
-    * if this fails, edit `README.rst` and try again until it works (no need to commit)
-  * **do not delete your release from PyPI** in an attempt to fix the README; it will not let you re-upload the tarball. Just use `register`.
+  * `python setup.py sdist bdist_wheel`
+* upload to Test PyPI (this requires a separate username/password)
+  * twine upload --repository-url https://test.pypi.org/legacy/ dist/*
+  * verify that README uploaded properly: https://test.pypi.org/project/mrjob/
+    * also check that Classifiers in the sidebar looks okay
+  * try installing it:
+    * `pip install --no-cache-dir -i https://test.pypi.org/simple/ --upgrade mrjob`
+    * hand test something
+  * `pip uninstall mrjob`
+* upload to real PyPI
+  
 * update `mrjob.__version__` in `mrjob/__init__.py` to be the next dev version (`v0.w.z.dev0`) and push to upstream
 * close [milestone on GitHub](https://github.com/Yelp/mrjob/milestones) for the version you just released
 * announce on [mrjob Google Group](https://groups.google.com/forum/#!forum/mrjob)
