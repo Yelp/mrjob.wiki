@@ -36,7 +36,7 @@
 * build the library:
   * `pip install wheel`
   * `python setup.py sdist bdist_wheel`
-* upload to Test PyPI (this requires a separate username/password)
+* upload to Test PyPI (register at test.pypi.org)
   * twine upload --repository-url https://test.pypi.org/legacy/ dist/*
   * verify that README uploaded properly: https://test.pypi.org/project/mrjob/
     * also check that Classifiers in the sidebar looks okay
@@ -45,7 +45,7 @@
     * hand test something
   * `pip uninstall mrjob`
 * upload to real PyPI
-  
+  * twine upload dist/*
 * update `mrjob.__version__` in `mrjob/__init__.py` to be the next dev version (`v0.w.z.dev0`) and push to upstream
 * close [milestone on GitHub](https://github.com/Yelp/mrjob/milestones) for the version you just released
 * announce on [mrjob Google Group](https://groups.google.com/forum/#!forum/mrjob)
