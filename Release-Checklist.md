@@ -37,7 +37,7 @@
   * `pip install wheel`
   * `python setup.py sdist bdist_wheel`
 * upload to Test PyPI (register at test.pypi.org)
-  * twine upload --repository-url https://test.pypi.org/legacy/ dist/*
+  * `twine upload --repository-url https://test.pypi.org/legacy/ dist/*`
   * verify that README uploaded properly: https://test.pypi.org/project/mrjob/
     * also check that Classifiers in the sidebar looks okay
   * try installing it:
