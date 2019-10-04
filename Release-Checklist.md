@@ -5,7 +5,7 @@
 * hand-test
 * style checks:
   * run (in Python 2) `pyflakes $(find mrjob tests -name '*.py')`
-  * run (in Python 2) `pycodestyle mrjob tests --ignore E114,E116,E266,E722,E731,W504,W605 --exclude=examples,test_parse.py,test_spark.py.#*`
+  * run (in Python 2) `pycodestyle mrjob tests --ignore E114,E116,E266,E722,E731,W504,W605 --exclude=examples,test_parse.py,test_spark.py,.#*`
 * check `git log` for any contributors we missed:
   * `git log v0.x.y.. --pretty=format:"%an <%ae>" | sort | uniq | sort -k 2`
      * (`v0.x.y` is the most recent release)
