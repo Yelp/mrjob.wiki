@@ -45,6 +45,7 @@
     * hand test something
   * `pip uninstall mrjob`
 * upload to real PyPI
+  * `pip install twine`
   * `twine upload dist/*`
 * update `mrjob.__version__` in `mrjob/__init__.py` to be the next dev version (`v0.w.z.dev0`) and push to upstream
 * close [milestone on GitHub](https://github.com/Yelp/mrjob/milestones) for the version you just released
