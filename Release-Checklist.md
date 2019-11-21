@@ -24,9 +24,6 @@
 * update "Stable Version" in `README.rst` to be the current version
 * build docs, and proofread changes:
   * `pip install -r docs/requirements.txt; python setup.py build_sphinx`
-* make sure PyPI can handle `README.rst`
-  * `pip install docutils==0.8`
-  * `rst2html.py --halt=warning README.rst`
 * push to GitHub: `git push upstream master`
 * double-check that tests pass (either wait for [Travis CI](https://travis-ci.org/Yelp/mrjob?branch=master), or run `tox`)
 * tag on GitHub:
