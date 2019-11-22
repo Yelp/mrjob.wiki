@@ -38,7 +38,7 @@
   * verify that README uploaded properly: https://test.pypi.org/project/mrjob/
     * also check that Classifiers in the sidebar looks okay
   * try installing it:
-    * `pip install --no-cache-dir -i https://test.pypi.org/simple/ --upgrade mrjob`
+    * `pip install --no-cache-dir -i https://test.pypi.org/simple/ --upgrade mrjob[aws,google]`
     * hand test something
   * `pip uninstall mrjob`
 * upload to real PyPI
