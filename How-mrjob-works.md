@@ -24,9 +24,9 @@ For example, take a look at [mrjob/examples/mr_spark_wordcount.py](https://githu
 
 # runners
 
+ 1. ship files to Spark or Hadoop
+ 2. construct command lines to run
+ 3. launch and monitor the job
 
 
-# The MRJob Class
-
-# mrjob runners
 
