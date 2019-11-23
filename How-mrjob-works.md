@@ -16,7 +16,9 @@ In mrjob, jobs are always a subclass of the MRJob class (found in [mrjob/job.py]
  2. instantiate a runner and tell it to run the job
  3. run inside Spark or Hadoop Streaming
 
-For example, take a look at [mrjob/examples/mr_spark_wordcount.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_spark_wordcount.py).
+For example, take a look at [mrjob/examples/mr_spark_wordcount.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_spark_wordcount.py). Like all mrjob scripts, it defines a single MRJob subclass (in this case, `MRSparkWordcount`), and has a small snippet of code at the end that ensures that if you run this script, it'll invoke your MRJob subclass's `run()` method.
+
+
 
 
 
