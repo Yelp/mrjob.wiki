@@ -49,7 +49,7 @@ self.set_up_logging(verbose=self.options.verbose, ...)
 
 and then calls `self.make_runner()`, which uses the command-line options and some knowledge about the job to construct a runner like this:
 
-```
+```python
 runner = EMRJobRunner(image_version=5.10.0, mr_job_script=/path/to/mrjob/examples/mr_spark_wordcount.py, stdin=sys.stdin, steps=[{'jobconf': {}, 'spark_args': [], 'type': 'spark'}], ...)
 ```
 
