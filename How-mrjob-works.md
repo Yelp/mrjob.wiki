@@ -78,7 +78,10 @@ spark-submit ... s3://bucket/path/mr_spark_wordcount.py --step-num=0 --spark s3:
 Spark will call our script once with the command-line arguments above. The code path is the same as above (refer back to [mrjob/job.py](https://github.com/Yelp/mrjob/blob/master/mrjob/job.py), except now when we get to `self.execute()` it notices the `--spark` switch (`self.options.spark = True`) and instead of calling `self.run_job()`, it calls `self.run_spark(step_num=0)`. `self.run_spark()` then calls the `spark()` method defined in [mrjob/examples/mr_spark_wordcount.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_spark_wordcount.py) with our input and output paths:
 
 ```python
-self.spark('s3://bucket/path/input1.txt,s3://bucket/path/input2.txt', 's3://bucket/path/output/')
+self.spark(
+    's3://bucket/path/input1.txt,s3://bucket/path/input2.txt',
+    's3://bucket/path/output/'
+)
 ```
 
 At this point, our `spark()` method creates a `SparkContext`, and the rest is up to `pyspark`.
