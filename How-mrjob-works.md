@@ -59,7 +59,7 @@ In particular, _steps_ comes from `self._steps_desc()`, which just converts the 
 
 Some MRJobs re-define `self.steps()`, but in this particular case, our job (look back at [mrjob/examples/mr_spark_wordcount.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_spark_wordcount.py)) just re-defines `self.spark()`, resulting in a one-step job with a step of type `'spark'`.
 
-Finally, `run_job()` calls `runner.run()`. In this case, it also outputs the results of the job to `stdout` (we could have repressed this by callling the job with `-o s3://bucket/path` or `--no-cat-output`).
+Finally, `run_job()` calls `runner.run()`. In this case, it also prints the results of the job to standard output. We could have repressed this by calling the job with `-o s3://bucket/path` or `--no-cat-output`.
 
 ## 3. run inside Spark or Hadoop Streaming
 
