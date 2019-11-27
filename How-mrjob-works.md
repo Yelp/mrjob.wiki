@@ -94,7 +94,7 @@ With Hadoop Streaming jobs, there is no `pyspark` to help us out, so mrjob is re
 
 The runner is responsible for getting your job into Spark or Hadoop Streaming and making it run. Runners are always a subclass of `MRJobRunner` (see [mrjob/runner.py](https://github.com/Yelp/mrjob/blob/master/mrjob/runner.py)).
 
-Unlike with jobs, you don't have to define your runner class; mrjob picks one based on your command line arguments. For example, `-r emr` corresponds to `EMRJobRunner` in [mrjob/emr.py](https://github.com/Yelp/mrjob/blob/master/mrjob/emr.py)`
+Unlike with jobs, you don't have to define your runner class; mrjob picks one based on your command line arguments. For example, `-r emr` corresponds to `EMRJobRunner` in [mrjob/emr.py](https://github.com/Yelp/mrjob/blob/master/mrjob/emr.py).
 
 Runners do three things:
 
