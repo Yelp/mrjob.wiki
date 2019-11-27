@@ -12,26 +12,58 @@ mrjob lets you describe a job in Python, and then helps you run it on Spark or H
 
 In mrjob, jobs are always a subclass of the MRJob class (found in [mrjob/job.py](https://github.com/Yelp/mrjob/blob/master/mrjob/job.py)). Jobs do three things:
 
- 1. read and interpret arguments from the command line
- 2. instantiate a runner and tell it to run the job
+ 1. read arguments from the command line
+ 2. set up a runner and tell it to run the job
  3. run inside Spark or Hadoop Streaming
 
 A mrjob script is just a Python file containing a definition of a MRJob subclass, and a small snippet of code at the end ensuring that if you run the script, the `run()` method on that subclass gets called.
 
 For example, take a look at [mrjob/examples/mr_spark_wordcount.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_spark_wordcount.py). We could run the script like this:
 
-> python mr_spark_wordcount.py -r emr -v --image-version input1.txt input2.txt
+> python mr_spark_wordcount.py -r emr -v --image-version 5.10.0 input1.txt input2.txt
 
 Here's what would happen in the code:
 
- 1. read and interpret arguments from the command line
+## 1. read arguments from the command line
 
+A code snippet at the bottom of mr_spark_wordcount.py would call `MRSparkWordcount.run()`, which would itself construct an instance a `MRSparkWordcount` (let's call it `self`), and then `self.execute()`. You can trace through the code in [mrjob/job.py](https://github.com/Yelp/mrjob/blob/master/mrjob/job.py.
 
+The `MRJob` constructor itself sets up an `self.arg_parser` and then calls `self.configure_args()`, which updates `self.arg_parser`, and `self.load_options()`, which puts the command-line arguments into `self.options`.
 
+## 2. set up a runner and tell it to run the job
 
+`execute()` itself calls `self.run_job()`, which makes use of the command line arguments to set up the runner.
 
+In this case:
+ * `-v` means to use verbose logging (`self.options.verbose = True`)
+ * `-r emr` means to run on Elastic MapReduce (`self.options.runner = 'emr'`)
+ * `--image-version 5.10.0` means something specific to Elastic MapReduce, in this case, using AMI version 5.10.0 (`self.options.image_version`
 
+`self.run_job()` first sets up logging:
 
+> self.set_up_logging(verbose=self.options.verbose, ...)
+
+and then calls `self.make_runner()`, which uses the command-line options and some knowledge about the job to construct a runner like this:
+
+> runner = EMRJobRunner(image_version=5.10.0, mr_job_script=/path/to/mrjob/examples/mr_spark_wordcount.py, stdin=sys.stdin, steps=[{'jobconf': {}, 'spark_args': [], 'type': 'spark'}], ...)
+
+If you want to dig deeper in the code, `EMRJobRunner` is chosen by `self._runner_class()`, and its constructor arguments are chosen by `self._runner_kwargs()`. In particular, `steps` comes from `self._steps_desc()`, which itself converts `self.steps()` to a JSONable format. Some MRJobs re-define `self.steps()`, but in this particular case, our job (look back at [mrjob/examples/mr_spark_wordcount.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_spark_wordcount.py)) just re-defines `self.spark()`, resulting in a one-step job with a step of type `'spark'`.
+
+Finally, `run_job()` calls `runner.run()`. In this case, it also outputs the results of the job to `stdout` (we could have repressed this by callling the job with `-o s3://bucket/path` or `--no-cat-output`).
+
+## 3. run inside Spark or Hadoop Streaming
+
+We'll get into more of what `runner.run()` does below, but the gist of it is that it copies `mr_spark_wordcount.py` (and our input files) into our Spark cluster on EMR, and then calls it with `--step-num=0 --spark` and the paths of our input files:
+
+> spark-submit ... s3://bucket/path/mr_spark_wordcount.py --step-num=0 --spark s3://bucket/path/input1.txt,s3://bucket/path/input2.txt s3://bucket/path/output/
+
+Spark will call our script once with the command-line arguments above. The code path is the same as above (refer back to [mrjob/job.py](https://github.com/Yelp/mrjob/blob/master/mrjob/job.py), except now when we get to `self.execute()` it notices the `--spark` switch (`self.options.spark = True`) and instead of calling `self.run_job()`, it calls `self.run_spark(step_num=0)`. `self.run_spark()` then calls the `spark()` method defined in [mrjob/examples/mr_spark_wordcount.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_spark_wordcount.py) with our input and output paths:
+
+> self.spark('s3://bucket/path/input1.txt,s3://bucket/path/input2.txt', 's3://bucket/path/output/')
+
+At this point, it's up to `pyspark`.
+
+Hadoop Streaming jobs are handled in a way that's a bit more elaborate than Spark jobs; we'll have an example below.
 
 # runners
 
