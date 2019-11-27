@@ -63,7 +63,7 @@ If you want to dig deeper in the code, `EMRJobRunner` is chosen by `self._runner
 
 In particular, _steps_ comes from `self._steps_desc()`, which just converts the result of `self.steps()` into a JSONable format.
 
-Some MRJobs re-define `self.steps()`, but in this particular case, our job (look back at [mrjob/examples/mr_spark_wordcount.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_spark_wordcount.py)) just re-defines `self.spark()`, resulting in a one-step job with a step of type `'spark'`.
+Some MRJobs re-define `self.steps()`, but in this particular case, our job (see [mrjob/examples/mr_spark_wordcount.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_spark_wordcount.py)) just re-defines `self.spark()`, resulting in a one-step job with a step of type `'spark'`.
 
 Finally, `run_job()` calls `runner.run()`. In this case, it also prints the results of the job to standard output. We could have repressed this by calling the job with `-o s3://bucket/path` or `--no-cat-output`.
 
