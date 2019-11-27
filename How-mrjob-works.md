@@ -28,7 +28,7 @@ Here's what would happen in the code:
 
 ## 1. read arguments from the command line
 
-A code snippet at the bottom of mr_spark_wordcount.py would call `MRSparkWordcount.run()`, which would itself construct an instance a `MRSparkWordcount` (let's call it `self`), and then `self.execute()`. You can trace through the code in [mrjob/job.py](https://github.com/Yelp/mrjob/blob/master/mrjob/job.py.
+A code snippet at the bottom of mr_spark_wordcount.py would call `MRSparkWordcount.run()`, which would itself construct an instance a `MRSparkWordcount` (let's call it `self`), and then `self.execute()`. You can trace through the code in [mrjob/job.py](https://github.com/Yelp/mrjob/blob/master/mrjob/job.py).
 
 The `MRJob` constructor itself sets up an `self.arg_parser` and then calls `self.configure_args()`, which updates `self.arg_parser`, and `self.load_options()`, which puts the command-line arguments into `self.options`.
 
