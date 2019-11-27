@@ -61,7 +61,7 @@ runner = EMRJobRunner(
 
 If you want to dig deeper in the code, `EMRJobRunner` is chosen by `self._runner_class()`, and its constructor arguments are chosen by `self._runner_kwargs()`.
 
-In particular, _steps_ comes from `self._steps_desc()`, which just converts the result of `self.steps()` into a JSONable format.
+In particular, _steps_ comes from `self._steps_desc()`, which just boils the result of `self.steps()` down into a simple JSONable format.
 
 Some MRJobs re-define `self.steps()`, but in this particular case, our job (see [mrjob/examples/mr_spark_wordcount.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_spark_wordcount.py)) just re-defines `self.spark()`, resulting in a one-step job with a step of type `'spark'`.
 
@@ -75,7 +75,9 @@ We'll get into more of what `runner.run()` does below, but the gist of it is tha
 spark-submit ... s3://bucket/path/mr_spark_wordcount.py --step-num=0 --spark s3://bucket/path/input1.txt,s3://bucket/path/input2.txt s3://bucket/path/output/
 ```
 
-Spark will call our script once with the command-line arguments above. The code path is the same as above (refer back to [mrjob/job.py](https://github.com/Yelp/mrjob/blob/master/mrjob/job.py), except now when we get to `self.execute()` it notices the `--spark` switch (`self.options.spark = True`) and instead of calling `self.run_job()`, it calls `self.run_spark(step_num=0)`. `self.run_spark()` then calls the `spark()` method defined in [mrjob/examples/mr_spark_wordcount.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_spark_wordcount.py) with our input and output paths:
+Spark will call our script once with the command-line arguments above. The resulting process is called the Spark _driver_.
+
+The code path for the driver the same as above (refer back to [mrjob/job.py](https://github.com/Yelp/mrjob/blob/master/mrjob/job.py), except now when we get to `self.execute()` it notices the `--spark` switch (`self.options.spark = True`) and instead of calling `self.run_job()`, it calls `self.run_spark(step_num=0)`. `self.run_spark()` then calls the `spark()` method defined in [mrjob/examples/mr_spark_wordcount.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_spark_wordcount.py) with our input and output paths:
 
 ```python
 self.spark(
@@ -84,9 +86,9 @@ self.spark(
 )
 ```
 
-At this point, our `spark()` method creates a `SparkContext`, and the rest is up to `pyspark`.
+At this point, our `spark()` method creates a `SparkContext`, and with the help of the `pyspark` library, creates several copies of itself that run different bits of code on different bits of data.
 
-Hadoop Streaming jobs are handled in a way that's a bit more elaborate than Spark jobs; there's an example below.
+With Hadoop Streaming jobs, there is no `pyspark` to help us out, so mrjob is responsible for a bit more of the legwork; there's an example below.
 
 # runners
 
