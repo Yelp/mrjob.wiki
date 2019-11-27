@@ -18,7 +18,15 @@ In mrjob, jobs are always a subclass of the MRJob class (found in [mrjob/job.py]
 
 A mrjob script is just a Python file containing a definition of a MRJob subclass, and a small snippet of code at the end ensuring that if you run the script, the `run()` method on that subclass gets called.
 
-For example, take a look at [mrjob/examples/mr_spark_wordcount.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_spark_wordcount.py).
+For example, take a look at [mrjob/examples/mr_spark_wordcount.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_spark_wordcount.py). We could run the script like this:
+
+> python mr_spark_wordcount.py -r emr -v --image-version input1.txt input2.txt
+
+Here's what would happen in the code:
+
+ 1. read and interpret arguments from the command line
+
+
 
 
 
