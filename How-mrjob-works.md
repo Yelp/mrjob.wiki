@@ -53,7 +53,11 @@ and then calls `self.make_runner()`, which uses the command-line options and som
 runner = EMRJobRunner(image_version=5.10.0, mr_job_script=/path/to/mrjob/examples/mr_spark_wordcount.py, stdin=sys.stdin, steps=[{'jobconf': {}, 'spark_args': [], 'type': 'spark'}], ...)
 ```
 
-If you want to dig deeper in the code, `EMRJobRunner` is chosen by `self._runner_class()`, and its constructor arguments are chosen by `self._runner_kwargs()`. In particular, `steps` comes from `self._steps_desc()`, which itself converts `self.steps()` to a JSONable format. Some MRJobs re-define `self.steps()`, but in this particular case, our job (look back at [mrjob/examples/mr_spark_wordcount.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_spark_wordcount.py)) just re-defines `self.spark()`, resulting in a one-step job with a step of type `'spark'`.
+If you want to dig deeper in the code, `EMRJobRunner` is chosen by `self._runner_class()`, and its constructor arguments are chosen by `self._runner_kwargs()`.
+
+In particular, _steps_ comes from `self._steps_desc()`, which just converts the result of `self.steps()` into a JSONable format.
+
+Some MRJobs re-define `self.steps()`, but in this particular case, our job (look back at [mrjob/examples/mr_spark_wordcount.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_spark_wordcount.py)) just re-defines `self.spark()`, resulting in a one-step job with a step of type `'spark'`.
 
 Finally, `run_job()` calls `runner.run()`. In this case, it also outputs the results of the job to `stdout` (we could have repressed this by callling the job with `-o s3://bucket/path` or `--no-cat-output`).
 
