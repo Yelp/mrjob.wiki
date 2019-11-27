@@ -39,7 +39,7 @@ The `MRJob` constructor itself sets up an `self.arg_parser` and then calls `self
 In this case:
  * `-v` means to use verbose logging (`self.options.verbose = True`)
  * `-r emr` means to run on Elastic MapReduce (`self.options.runner = 'emr'`)
- * `--image-version 5.10.0` means something specific to Elastic MapReduce, in this case, using AMI version 5.10.0 (`self.options.image_version`
+ * `--image-version 5.10.0` means something specific to Elastic MapReduce, in this case, using AMI version 5.10.0 (`self.options.image_version = 5.10.0`).
 
 `self.run_job()` first sets up logging:
 
