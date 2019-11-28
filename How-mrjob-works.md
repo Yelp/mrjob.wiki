@@ -108,6 +108,22 @@ Runners do three things:
 
 Here's what happens in the code when `runner.run()` is called:
 
+## 1. ship files to Spark or Hadoop
+
+One of the most helpful things mrjob does is make sure the files you need to run your job are where Spark or Hadoop Streaming needs them. These may include:
+
+ * your mrjob script (in this case mr_spark_wordcount.py)
+ * a copy of the MRJob library
+ * files specified in your job definition (e.g. with `add_file_arg()` or the `FILES` attribute)
+ * files specified on the command line
+ * files needed by bootstrap or setup scripts (more about that below)
+
+For example, to run our job in the cloud on EMR, we not only have to instruct EMR to place mr_spark_wordcount.py and a copy of mrjob where Hadoop or Spark can see them, we also have to put a copy of these files somewhere on S3 so EMR can see them.
+
+The `MRJobRunner`'s `run()` method (in [mrjob/runner.py](https://github.com/Yelp/mrjob/blob/master/mrjob/runner.py)) is where to start when tracing the code. Unfortunately, most of the magic happens in each runner subclass's `_run()` method (note the underscore), and these very a bit from runner to runner.
+
+As far as Hadoop and Spark are concerned, there are basically kinds of things you might want to make available to your job: **files** (which are basically any type of file, but just one), and **archives**, which start life as tarballs but get unpacked as directories inside Hadoop and Spark. MRJob also supports **directories**, which are just archives that MRJob creates for you by tarballing existing directories.
+
 
 
 
