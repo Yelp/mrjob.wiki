@@ -28,7 +28,7 @@ Here's what would happen in the code:
 
 ## 1. read arguments from the command line
 
-A code snippet at the bottom of mr_spark_wordcount.py would call `MRSparkWordcount.run()`, which would itself construct an instance a `MRSparkWordcount` (let's call it `self`), and then `self.execute()`.
+A code snippet at the bottom of mr_spark_wordcount.py would call `MRSparkWordcount.run()`, which would itself constructs an instance a `MRSparkWordcount` (let's call it `self`).
 
 (All these methods are defined in the base `MRJob` class; trace through the code in [mrjob/job.py](https://github.com/Yelp/mrjob/blob/master/mrjob/job.py).)
 
@@ -38,7 +38,7 @@ The `MRJob` constructor itself sets up an `self.arg_parser` and then calls `self
 
 ## 2. set up a runner and tell it to run the job
 
-`execute()` itself calls `self.run_job()`, which makes use of the command line arguments to set up the runner.
+Next, the `run()` method calls `execute()` on the job we just constructed. `execute()` itself calls `self.run_job()`, which makes use of the command line arguments to set up the runner.
 
 In this case:
  * `-v` means to use verbose logging (`self.options.verbose = True`)
@@ -105,6 +105,9 @@ Runners do three things:
  1. ship files to Spark or Hadoop
  2. construct command lines to run
  3. launch and monitor the job
+
+Here's what happens in the code when `runner.run()` is called:
+
 
 
 
