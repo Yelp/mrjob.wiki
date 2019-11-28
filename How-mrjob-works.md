@@ -122,7 +122,7 @@ For example, to run our job in the cloud on EMR, we not only have to instruct EM
 
 The `MRJobRunner`'s `run()` method (in [mrjob/runner.py](https://github.com/Yelp/mrjob/blob/master/mrjob/runner.py)) is where to start when tracing the code. Unfortunately, most of the magic happens in each runner subclass's `_run()` method (note the underscore), and these very a bit from runner to runner.
 
-As far as Hadoop and Spark are concerned, there are basically kinds of things you might want to make available to your job: **files** (which are basically any type of file, but just one), and **archives**, which start life as tarballs but get unpacked as directories inside Hadoop and Spark. MRJob also supports **directories**, which are just archives that MRJob creates for you by tarballing existing directories.
+As far as Hadoop and Spark are concerned, there are basically two kinds of things you might want to make available to your job: **files** (which are basically any type of file, but just one), and **archives**, which start life as tarballs but get unpacked as directories inside Hadoop and Spark. MRJob also supports **directories**, which are just archives that MRJob creates for you by tarballing existing directories.
 
 
 
