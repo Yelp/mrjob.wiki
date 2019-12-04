@@ -146,9 +146,7 @@ Occasionally, you will see other `WorkingDirManager`s in the code. For example i
 
 Files get added to `self._working_dir_mgr` and `self._upload_mgr` all over the code, generally at the point that they are first created or identified. For example, on most runners, we create a copy of the mrjob library (`self._create_mrjob_zip()`, defined in [mrjob/bin.py](https://github.com/Yelp/mrjob/blob/master/mrjob/bin.py)) and then immediately add it to the relevant runner. This can look a bit like "spaghetti code", but it allows us to separate tracking files (by adding them to the appropriate manager) from uploading them.
 
-The last two things any runner with an upload manager does before actually launching the job are call `_add_job_files_for_upload()`, which adds file from the runner's `WorkingDirManager`(s) to `self._upload_mgr`, and `self._upload_local_files()` which handles copying files from your local filesystem to the remote filesystem (e.g. S3).
-
-`add_job_files_for_upload()` is defined differently for every runner, but there's only one `self._upload_local_files()`, defined in [mrjob/runner.py](https://github.com/Yelp/mrjob/blob/master/mrjob/runner.py)).
+The last two things any runner with an upload manager does before actually launching the job are call `_add_job_files_for_upload()`, which adds file from the runner's `WorkingDirManager`(s) to `self._upload_mgr`, and `self._upload_local_files()` which handles copying files from your local filesystem to the remote filesystem (e.g. S3). `add_job_files_for_upload()` is defined differently for every runner, but there's only one `self._upload_local_files()`, defined in [mrjob/runner.py](https://github.com/Yelp/mrjob/blob/master/mrjob/runner.py)).
 
 The actual work of getting files into the job's working directory is handled by Hadoop or Spark; all mrjob does is pass the appropriate command-line arguments to `hadoop` or `spark-submit`. Which brings us to...
 
