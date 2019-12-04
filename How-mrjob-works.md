@@ -71,12 +71,26 @@ Some MRJobs re-define `self.steps()`, but in this particular case, our job (see 
 
 Finally, `run_job()` calls `runner.run()`. In this case, it also prints the results of the job to standard output. We could have repressed this by calling the job with `-o s3://bucket/path` or `--no-cat-output`.
 
+Note that `MRJob`s don't have to run themselves. You can also farm out setting up logging and parsing command-line arguments to an external script, which would then need to do something like this:
+
+```python
+job = MRYourJob(args=[...])
+
+with job.make_runner() as runner:
+    runner.run()
+
+    for k, v in job.parse_output(runner.cat_output()):
+        ...
+```
+
+If you look at [the code](https://github.com/Yelp/mrjob/blob/master/mrjob/job.py), this is actually pretty similar to what `self.run_job()` does.
+
 ## 3. run inside Spark or Hadoop Streaming
 
 We'll get into more of what `runner.run()` does below, but the gist of it is that it copies `mr_spark_wordcount.py` (and our input files) into our Spark cluster on EMR, and then calls it with `--step-num=0 --spark` and the paths of our input files:
 
 ```sh
-spark-submit ... s3://bucket/path/mr_spark_wordcount.py --step-num=0 --spark s3://bucket/path/input1.txt,s3://bucket/path/input2.txt s3://bucket/path/output/
+spark-submit ... s3://bucket/path/mr_spark_wordcount.py --step-num=0 --spark s3://bucket/path/to/tmp/input1.txt,s3://bucket/path/to/tmp/input2.txt s3://bucket/path/to/tmp/output/
 ```
 
 Spark will call our script once with the command-line arguments above. The resulting process is called the Spark _driver_.
@@ -152,16 +166,197 @@ The actual work of getting files into the job's working directory is handled by 
 
 ## 2. construct command lines to run
 
+Let's return to our example, above. We ran this command line:
+
+```sh
+python mr_spark_wordcount.py -r emr -v --image-version 5.10.0 input1.txt input2.txt
+```
+
+On EMR, it creates a step with this definition:
+
+```python
+{
+  'Jar': 'command-runner.jar',
+  'Args': [
+    'spark-submit',
+    '--conf',
+    'spark.executorEnv.PYSPARK_PYTHON=python',
+    '--conf',
+    'spark.yarn.appMasterEnv.PYSPARK_PYTHON=python',
+    '--master',
+    'yarn',
+    '--deploy-mode',
+    'cluster',
+    '--files',
+    's3://bucket/path/to/tmp/files/wd/mr_spark_wordcount.py',
+    's3://bucket/path/to/tmp/files/wd/mr_spark_wordcount.py',
+    '--step-num=0',
+    '--spark',
+    's3://bucket/path/to/tmp/files/input1.txt,s3://bucket/path/to/tmp/files/input2.txt',
+    's3://path/to/tmp/output/'
+  ]
+}
+```
+
+which instructs EMR to run this command line on the cluster's master node:
+
+```sh
+spark-submit --conf ... --master yarn --deploy-mode cluster --files ... s3://bucket/path/to/tmp/files/wd/mr_spark_wordcount.py ...```
+
+In this case, mrjob knows that EMR runs Spark jobs in cluster mode on the YARN master (that is, on Hadoop). It's actually a bit overzealous here; it both uploads our Spark script into the working directory, and then tells Spark to run it directly from S3 (which you can do in cluster mode).
+
+This command line is created by `self._args_for_spark_step()`, defined in [mrjob/bin.py](https://github.com/Yelp/mrjob/blob/master/mrjob/bin.py)). This in turn calls various methods defined in the same module:
+
+```python
+    def _args_for_spark_step(self, step_num, last_step_num=None):
+        return (
+            self.get_spark_submit_bin() +
+            self._spark_submit_args(step_num) +
+            [self._spark_script_path(step_num)] +
+            self._spark_script_args(step_num, last_step_num)
+        )
+```
+
+What `EMRJobRunner` needs to do to make this work on EMR is very minimal:
+
+ * redefine `_find_spark_submit_bin()` to just return `spark-submit`
+ * redefine `_spark_master()` to always return `yarn`
+ * redefine `_spark_deploy_mode()` to always return `cluster`
+ * redefine `_interpolate_spark_script_path()` to allow it to be an `s3://` URI
+
+(All these method definitions are found in [mrjob/emr.py](https://github.com/Yelp/mrjob/blob/master/mrjob/emr.py).)
+
+Some other switches that `_spark_submit_args()` could potentially add to the command line include:
+
+ * More `--conf` switches, either from:
+   * spark properties set with `--jobconf` (e.g. `spark.executor.memory`)
+   * environment variables set with `--cmdenv` (like we do above for `PYSPARK_PYTHON`)
+ * An `--archives` switch for archives that are meant to be uploaded to the working directory
+ * `--py-files`, for Python packages added (set with mrjob's own `--py-files` switch)
+
+It's pretty common for mrjob to run Spark scripts with `--py-files /path/to/mrjob.zip`, ensuring they have access to a copy of the mrjob library. The only reason this doesn't happen on mrjob is that we have bootstrap scripts (see below).
+
+## 3. launch and monitor the job
+
+Finally, we need to actually run the job and wait until it finishes. On EMR this consists of four steps:
+
+ a. create a cluster
+ b. submit steps
+ c. wait for the steps to finish
+ d. parse logs if the job failed
+
+### a. create a cluster
+
+Running the command-line above will cause mrjob to make an API call like this:
+
+```python
+RunJobFlow(
+    Applications=[{'Name': 'Hadoop'}, {'Name': 'Spark'}],
+    BootstrapActions=[
+        {'Name': 'master', 'ScriptBootstrapAction': {'Path': 's3://bucket/path/to/tmp/files/b.sh', 'Args': []}},
+    ], 
+    Instances={'InstanceGroups': [...], 
+    JobFlowRole='mrjob-...',
+    LogUri='s3://bucket/path/to/logs/',
+    Name='mr_spark_wordcount.user.timestamp', 
+    ReleaseLabel='emr-5.10.0', 
+    ServiceRole='mrjob-...', 
+    Steps=[]
+)
+```
+
+Some things to note:
+
+ * `Applications`: mrjob automatically determines we need to install `Spark`
+ * `Instances`: mrjob configures how many and what type of EC2 instances, based on user request
+ * `LogUri`: mrjob always requests logs be copied to S3
+ * `JobFlowRole` and `ServiceRole`: if you don't configure these, mrjob takes care of setting IAM up for you
+ * `ReleaseLabel`: set based on our `--image-version 5.10.0` on the command line
+ * `Steps`: empty because we will do this later
+
+Finally, `BootstrapScripts` tell EMR to run a script on each host as root before running any steps. In this case, it's a script that installs mrjob, and it looks like this:
+
+```sh
+  #!/bin/sh -x
+  set -e
+  
+  # store $PWD
+  __mrjob_PWD=$PWD
+  
+  if [ $__mrjob_PWD = "/" ]; then
+    __mrjob_PWD=""
+  fi
+  
+  {
+    # download files and mark them executable
+    aws s3 cp s3://mrjob-35cdec11663cb1cb/tmp/mr_spark_wordcount.marin.20191204.222645.633132/files/mrjob.zip $__mrjob_PWD/mrjob.zip
+    chmod u+rx $__mrjob_PWD/mrjob.zip
+  
+    # bootstrap commands
+    __mrjob_PYTHON_LIB=$(python3 -c 'from distutils.sysconfig import get_python_lib; print(get_python_lib())')
+    sudo rm -rf $__mrjob_PYTHON_LIB/mrjob
+    sudo unzip $__mrjob_PWD/mrjob.zip -d $__mrjob_PYTHON_LIB
+    sudo python3 -m compileall -q -f $__mrjob_PYTHON_LIB/mrjob && true
+  } 1>&2
+```
+
+As noted above, bootstrap scripts have their own `WorkingDirMgr`, which, in the bootstrap script, become commands to download the file (`aws s3 cp ...`), and, if it's an archive, un-archive it (`tar ...`).
+
+### b. submit steps
+
+mrjob would then make an API call like this:
+
+```python
+AddJobFlowSteps(
+  JobFlowId='j-CLUSTERID',
+  Steps=[
+    {
+      'ActionOnFailure': 'TERMINATE_CLUSTER',
+      'HadoopJarStep': {
+         'Jar': 'command-runner.jar',
+         'Args': [...]
+      },
+     'Name': 'mr_spark_wordcount.user.timestamp: Step 1 of 1'
+    }
+  ]
+)
+```
+
+(We covered the contents of `Args` above.)
+
+This step definition is created by `self._build_step()` in [mrjob/emr.py](https://github.com/Yelp/mrjob/blob/master/mrjob/emr.py).
+
+### c. wait for the steps to finish
+
+mrjob makes repeated `DescribeCluster` and `DescribeStep` API calls every 30 seconds or so, until your step completes or fails, or the cluster gets shut down. You can trace through the code starting at `self._wait_for_steps_to_complete()` in in [mrjob/emr.py](https://github.com/Yelp/mrjob/blob/master/mrjob/emr.py)
+
+If the job completes successfully, `run()` is done. At that point, your `MRJob` class (or your own batch script) might call `runner.cat_output()`. Once your `runner` goes out of scope, `runner.cleanup()` will be called, causing temp directories to be deleted and so on.
+
+### d. if the job failed, parse logs to see what went wrong
+
+One of the cool things about mrjob is that it's pretty good at finding the error when your job fails.
+
+How the log parsing code works is a whole other topic, but essentially mrjob will very selectively download and parse logs from S3 (or, if possible, by SSHing into your cluster) until it finds the Python exception that probably caused the job to fail. (If it can't find one, it eventually gives up and prints a Java error instead.)
+
+The entry point into log parsing is `self._pick_error()`, defined in `LogInterpretationMixin` in [mrjob/logs/mixin.py](https://github.com/Yelp/mrjob/blob/master/mrjob/logs/mixin.py).
+
+Once mrjob is done parsing the logs, it'll throw a `StepFailedException`.
+
+# Other kinds of jobs
+
+## Hadoop streaming jobs
+
+## multi-step jobs
+
+## JarSteps
+
+# The runner class hierarchy
 
 
-
-# Launching Hadoop Streaming jobs
-
-
-# 
+# The Spark harness
 
 
-# setup scripts
+# setup scripts and other magic
 
 
 
