@@ -342,6 +342,10 @@ The entry point into log parsing is `self._pick_error()`, defined in `LogInterpr
 
 Once mrjob is done parsing the logs, it'll throw a `StepFailedException`.
 
+***
+
+TODO: complete these sections
+
 # Other kinds of jobs
 
 ## Hadoop streaming jobs
@@ -352,9 +356,11 @@ Once mrjob is done parsing the logs, it'll throw a `StepFailedException`.
 
 # The runner class hierarchy
 
+[add image]
+
+[discuss especially the Spark runner]
 
 # The Spark harness
-
 
 # setup scripts and other magic
 
