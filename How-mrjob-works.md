@@ -138,7 +138,7 @@ Next, we need to make sure that files we want to be available to the job appear 
 
 Both files and archives are tracked by `self._working_dir_mgr`, which is defined for all runners, and is an instance of `WorkingDirManager` (also defined in [mrjob/setup.py](https://github.com/Yelp/mrjob/blob/master/mrjob/setup.py)). `WorkingDirManager` is fairly similar to `UploadDirManager`, but it knows how to distinguish between files and archives.
 
-In addition to **files** and **archives**, MRJob also supports **dirs**, which are just archives that MRJob creates for you by tarballing existing directories. These are converted into archives in `self._create_dir_archive()`, called from `self.run()` (both of these are in [mrjob/runner.py](https://github.com/Yelp/mrjob/blob/master/mrjob/runner.py)), and then from the point of view of the `WorkingDirManager`
+In addition to **files** and **archives**, MRJob also supports **dirs**, which are just archives that MRJob creates for you by tarballing existing directories. These are converted into archives in `self._create_dir_archive()`, called from `self.run()` (both of these are in [mrjob/runner.py](https://github.com/Yelp/mrjob/blob/master/mrjob/runner.py)). From the point of view of the `WorkingDirManager`, dirs are just archives.
 
 Occasionally, you will see other `WorkingDirManager`s in the code. For example in `EMRJobRunner`, we also have `self._bootstrap_dir_mgr` and `self._master_node_setup_mgr`. For now, just know that these are doing the exact same thing (tracking files and archives to ship into a working directory), just for other sorts of tasks (e.g. bootstrapping the cluster).
 
