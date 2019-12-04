@@ -120,9 +120,33 @@ One of the most helpful things mrjob does is make sure the files you need to run
 
 For example, to run our job in the cloud on EMR, we not only have to instruct EMR to place mr_spark_wordcount.py and a copy of mrjob where Hadoop or Spark can see them, we also have to put a copy of these files somewhere on S3 so EMR can see them.
 
-The `MRJobRunner`'s `run()` method (in [mrjob/runner.py](https://github.com/Yelp/mrjob/blob/master/mrjob/runner.py)) is where to start when tracing the code. Unfortunately, most of the magic happens in each runner subclass's `_run()` method (note the underscore), and these very a bit from runner to runner.
+The `MRJobRunner`'s `run()` method (in [mrjob/runner.py](https://github.com/Yelp/mrjob/blob/master/mrjob/runner.py)) is where to start when tracing the code. Unfortunately, most of the magic happens in each runner subclass's `_run()` method (note the underscore), and these very a bit from runner to runner. (See below to learn more about individual runner classes.)
 
-As far as Hadoop and Spark are concerned, there are basically two kinds of things you might want to make available to your job: **files** (which are basically any type of file, but just one), and **archives**, which start life as tarballs but get unpacked as directories inside Hadoop and Spark. MRJob also supports **directories**, which are just archives that MRJob creates for you by tarballing existing directories.
+When you run on EMR, the first thing you have to do is make sure that files on the local filesystem that we want the job to access are copied to S3. This is handled by `self._upload_mgr`, which is an instance of `UploadDirManager`, defined in [mrjob/setup.py](https://github.com/Yelp/mrjob/blob/master/mrjob/setup.py). The main job of the `UploadDirManager` is just to keep track of which files need to be uploaded, and assign them unique names.
+
+Not all runners need to set `self._upload_mgr`; for example, if you are running a job locally, there is no need to upload files to a remote filesystem. In our case, we're running on EMR, and `self._upload_mgr` is defined in the constructor of `EMRJobRunner`, in [mrjob/emr.py](https://github.com/Yelp/mrjob/blob/master/mrjob/emr.py):
+
+```python
+self._upload_mgr = UploadDirManager(s3_files_dir)
+```
+
+Next, we need to make sure that files we want to be available to the job appear in the working directory of each task inside Hadoop/Spark. As far as Hadoop and Spark are concerned, there are basically two kinds of things you might want to make available to your job: **files** (which are basically any type of file, but just one), and **archives**, which start life as tarballs but get unpacked as directories inside Hadoop and Spark.
+
+Both files and archives are tracked by `self._working_dir_mgr`, which is defined for all runners, and is an instance of `WorkingDirManager` (also defined in [mrjob/setup.py](https://github.com/Yelp/mrjob/blob/master/mrjob/setup.py)). `WorkingDirManager` is fairly similar to `UploadDirManager`, but it knows how to distinguish between files and archives.
+
+In addition to **files** and **archives**, MRJob also supports **dirs**, which are just archives that MRJob creates for you by tarballing existing directories. These are converted into archives in `self._create_dir_archive()`, called from `self.run()` (both of these are in [mrjob/runner.py](https://github.com/Yelp/mrjob/blob/master/mrjob/runner.py)), and then from the point of view of the `WorkingDirManager`
+
+Occasionally, you will see other `WorkingDirManager`s in the code. For example in `EMRJobRunner`, we also have `self._bootstrap_dir_mgr` and `self._master_node_setup_mgr`. For now, just know that these are doing the exact same thing (tracking files and archives to ship into a working directory), just for other sorts of tasks (e.g. bootstrapping the cluster).
+
+Files get added to `self._working_dir_mgr` and `self._upload_mgr` all over the code, generally at the point that they are first created or identified. For example, on most runners, we create a copy of the mrjob library (`self._create_mrjob_zip()`, defined in [mrjob/bin.py](https://github.com/Yelp/mrjob/blob/master/mrjob/bin.py)) and then immediately add it to the relevant runner. Though this can look a bit like "spaghetti code", it's by design; this way the code can "mention" whatever files it needs to get the job done by simply adding them to the appropriate manager, and 
+
+At some point in every job with an `UploadManager`, every file in the `WorkingDirManager` gets added to the `UploadDirManager`, usually in a method called `_add_job_files_for_upload()`. Actually uploading the files works the same way on every runner; you just call `self._upload_local_files()`, defined in `[mrjob/runner.py](https://github.com/Yelp/mrjob/blob/master/mrjob/runner.py))`. These are usually the last two things we do before actually launching the job. (For an example, see `_prepare_for_launch()` in [mrjob/emr.py](https://github.com/Yelp/mrjob/blob/master/mrjob/emr.py).
+
+The actual work of getting files into the job's working directory is handled by Hadoop or Spark; all mrjob does is pass the appropriate command-line arguments to `hadoop`/`spark-submit`. Which brings us to...
+
+
+
+
 
 
 
