@@ -240,10 +240,10 @@ It's pretty common for mrjob to run Spark scripts with `--py-files /path/to/mrjo
 
 Finally, we need to actually run the job and wait until it finishes. On EMR this consists of four steps:
 
- a. create a cluster
- b. submit steps
- c. wait for the steps to finish
- d. parse logs if the job failed
+1.  a. create a cluster
+1.  b. submit steps
+1.  c. wait for the steps to finish
+1.  d. parse logs if the job failed
 
 ### a. create a cluster
 
