@@ -240,10 +240,12 @@ It's pretty common for mrjob to run Spark scripts with `--py-files /path/to/mrjo
 
 Finally, we need to actually run the job and wait until it finishes. On EMR this consists of four steps:
 
-1.  a. create a cluster
-1.  b. submit steps
-1.  c. wait for the steps to finish
-1.  d. parse logs if the job failed
+ *  a. create a cluster
+ *  b. submit steps
+ *  c. wait for the steps to finish
+ *  d. parse logs if the job failed
+
+For most runners, steps a and b are replaced by simply running a command (`spark-submit ...` or `hadoop jar ...`)
 
 ### a. create a cluster
 
@@ -330,7 +332,9 @@ This step definition is created by `self._build_step()` in [mrjob/emr.py](https:
 
 mrjob makes repeated `DescribeCluster` and `DescribeStep` API calls every 30 seconds or so, until your step completes or fails, or the cluster gets shut down. You can trace through the code starting at `self._wait_for_steps_to_complete()` in in [mrjob/emr.py](https://github.com/Yelp/mrjob/blob/master/mrjob/emr.py)
 
-If the job completes successfully, `run()` is done. At that point, your `MRJob` class (or your own batch script) might call `runner.cat_output()`. Once your `runner` goes out of scope, `runner.cleanup()` will be called, causing temp directories to be deleted and so on.
+If the job completes successfully, `run()` is done. At that point, your `MRJob` class (or your own batch script) might call `runner.cat_output()`.
+
+Once your `runner` goes out of scope, `runner.cleanup()` will be called, causing temp directories to be deleted and so on. EMR will automatically shut down the cluster once it runs out of steps. (There _is_ a way for mrjob to launch a cluster that EMR won't automatically shut down, but in that case, mrjob adds a special bootstrap script that shuts the cluster down after it's been idle for a certain number of minutes.)
 
 ### d. if the job failed, parse logs to see what went wrong
 
