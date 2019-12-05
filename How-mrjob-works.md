@@ -360,7 +360,7 @@ First data is divided up and the mapper command is run on each. Then the resulti
 
 Just as a Spark MRJob can run inside Spark, a MRJob designed for Hadoop streaming can serve as both mapper and reducer inside Hadoop.
 
-As an example, let's MRWordFreqCount, a simple word frequency count job, in (mrjob/examples/mr_word_freq_count.py)[https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_word_freq_count.py]:
+As an example, let's MRWordFreqCount, a simple word frequency count job, in [mrjob/examples/mr_word_freq_count.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_word_freq_count.py):
 
 ```python
 class MRWordFreqCount(MRJob):
@@ -395,7 +395,7 @@ Essentially, rather than our script being run with `--spark`, it's run as a mapp
 
 \* _Reordered the command line a bit to put `-mapper` first. Also, on EMR, `hadoop jar /path/to/streaming.jar` is actually wrapped by a script named `hadoop-streaming`._
 
-This command line is created by `self._hadoop()`
+This command line is created by `self._hadoop_streaming_jar_args()` in 
 
 
 
