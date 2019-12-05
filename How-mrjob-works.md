@@ -436,7 +436,7 @@ You might notice `mapper_init=...`. This is just a method that takes no argument
 
 It's possible to combine two different kinds of steps in a single job; for example, see [mrjob/examples/mr_jar_step_example.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_jar_step_example.py)
 
-By the way, if you don't redefine `self.steps()`, all that happens is that `MRJob`'s default step method (see [mrjob/job.py](https://github.com/Yelp/mrjob/blob/master/mrjob/job.py)) and it checks which other methods have been re-defined and returns an array. For example, if you re-define `mapper()`, the default `steps()` method returns `[MRStep(mapper=self.mapper, ...)]`.
+By the way, if you don't redefine `self.steps()`, all that happens is that `MRJob`'s default step method (see [mrjob/job.py](https://github.com/Yelp/mrjob/blob/master/mrjob/job.py)) checks which other methods have been re-defined and returns an array. For example, if you re-define `mapper()`, the default `steps()` method returns `[MRStep(mapper=self.mapper, ...)]`.
 
 ## Hadoop JARs
 
