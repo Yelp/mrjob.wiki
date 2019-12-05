@@ -346,19 +346,68 @@ The entry point into log parsing is `self._pick_error()`, defined in `LogInterpr
 
 Once mrjob is done parsing the logs, it'll throw a `StepFailedException`.
 
-***
-
-TODO: complete these sections
-
 # Other kinds of jobs
 
+The examples above use a Spark job, but mrjob was actually originally was designed to work with Hadoop. Here are some other kinds of jobs that mrjob can run, and what they look like in terms of code and command lines.
+
+## Hadoop Streaming jobs
+
+Back in 2010 when mrjob was first released, there was no mainstream big data solution that used Python (Spark wasn't released until 2014). Instead, mrjob made use of Hadoop Streaming, a language-neutral solution.
+
+Hadoop Streaming jobs generally operate on lines of data, which may be spread across multiple input files. A Hadoop Streaming job has one mapper command, and one reducer command. These commands take in lines through standard input, and output lines through standard output.
+
+First data is divided up and the mapper command is run on each. Then the resulting lines are shuffled and sorted by key (which is just the part of the line before the first TAB character). Finally, the shuffled and sorted lines are divided up between reducers in such a way that all lines with the same key are adjacent and are processed by the same reducer.
+
+Just as a Spark MRJob can run inside Spark, a MRJob designed for Hadoop streaming can serve as both mapper and reducer inside Hadoop.
+
+As an example, let's MRWordFreqCount, a simple word frequency count job, in (mrjob/examples/mr_word_freq_count.py)[https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_word_freq_count.py]:
+
+```python
+class MRWordFreqCount(MRJob):
+
+    def mapper(self, _, line):
+        for word in WORD_RE.findall(line):
+            yield (word.lower(), 1)
+
+    def reducer(self, word, counts):
+        yield (word, sum(counts))
+```
+
+The `mapper()` method is concerned with finding the words in a line. For example, a mapper fed `"Go Dog, Go!" as an input line would emit: `("go", 1)`, `("dog", 1)`, `("go", 1)`.
+
+The job of the `reducer()` method is to collect all the words and sum together their counts. For example, `reducer()` here will be called exactly once with `word` set to `"go"` and `counts` being a stream of `1`s (at least two, plus some from other lines).
+
+If you're reading the source code, you may notice there is also a `combiner()` method. A combiner is essentially an optional mini-reducer that runs before the shuffle and sort step. Essentially, several mappers will process data on one node (one computer, basically), and the combiner can reduce the size of the data on that one node before shipping it off to others.
+
+If you run `mr_word_freq_count.py` on EMR (or some other Hadoop cluster):
+
+```sh
+python mr_word_freq_count.py -r emr -v input1.txt input2.txt
+```
+
+mrjob will construct a command line something like this*:
+
+```sh
+hadoop jar /path/to/streaming.jar -mapper 'python mr_word_freq_count.py --step-num=0 --mapper' -combiner 'python mr_word_freq_count.py --step-num=0 --combiner' -reducer 'python mr_word_freq_count.py --step-num=0 --reducer' -files s3://bucket/path/to/tmp/mr_word_freq_count.py -input s3://bucket/path/to/tmp/input1.txt -input bucket/path/to/tmp/input2.txt -output s3://bucket/path/to/tmp/output/ 
+```
+
+Essentially, rather than our script being run with `--spark`, it's run as a mapper (`--mapper`), combiner (`--combiner`) and reducer (`-reducer`). And because of the way Hadoop Streaming works, our script literally gets run from start to finish many, many times across different nodes.
+
+* _Reordered the command line a bit to put `-mapper` first. Also, on EMR, `hadoop jar /path/to/streaming.jar` is actually wrapped by a script named `hadoop-streaming`._
+
+This command line is created by `self._hadoop()`
 
 
-## Hadoop streaming jobs
 
 ## multi-step jobs
 
-## JarSteps
+
+
+## Hadoop JARs
+
+## Spark scripts and JARs
+
+## passthrough arguments
 
 # The runner class hierarchy
 
