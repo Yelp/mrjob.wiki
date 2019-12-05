@@ -352,6 +352,8 @@ TODO: complete these sections
 
 # Other kinds of jobs
 
+
+
 ## Hadoop streaming jobs
 
 ## multi-step jobs
@@ -360,7 +362,7 @@ TODO: complete these sections
 
 # The runner class hierarchy
 
-[add image]
+![mrjob runner class hierarchy](https://raw.githubusercontent.com/Yelp/mrjob/master/docs/runner-class-hierarchy.jpg)
 
 [discuss especially the Spark runner]
 
