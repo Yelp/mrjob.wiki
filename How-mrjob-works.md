@@ -95,7 +95,7 @@ spark-submit ... s3://bucket/path/mr_spark_wordcount.py --step-num=0 --spark s3:
 
 Spark will call our script once with the command-line arguments above. The resulting process is called the Spark _driver_.
 
-The code path for the driver the same as above (refer back to [mrjob/job.py](https://github.com/Yelp/mrjob/blob/master/mrjob/job.py), except now when we get to `self.execute()` it notices the `--spark` switch (`self.options.spark = True`) and instead of calling `self.run_job()`, it calls `self.run_spark(step_num=0)`. `self.run_spark()` then calls the `spark()` method defined in [mrjob/examples/mr_spark_wordcount.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_spark_wordcount.py) with our input and output paths:
+The code path for the driver is the same as above (refer back to [mrjob/job.py](https://github.com/Yelp/mrjob/blob/master/mrjob/job.py), except now when we get to `self.execute()` it notices the `--spark` switch (`self.options.spark = True`) and instead of calling `self.run_job()`, it calls `self.run_spark(step_num=0)`. `self.run_spark()` then calls the `spark()` method defined in [mrjob/examples/mr_spark_wordcount.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_spark_wordcount.py) with our input and output paths:
 
 ```python
 self.spark(
@@ -216,15 +216,6 @@ This command line is created by `self._args_for_spark_step()`, defined in [mrjob
             self._spark_script_args(step_num, last_step_num)
         )
 ```
-
-What `EMRJobRunner` needs to do to make this work on EMR is very minimal:
-
- * redefine `_find_spark_submit_bin()` to just return `spark-submit`
- * redefine `_spark_master()` to always return `yarn`
- * redefine `_spark_deploy_mode()` to always return `cluster`
- * redefine `_interpolate_spark_script_path()` to allow it to be an `s3://` URI
-
-(All these method definitions are found in [mrjob/emr.py](https://github.com/Yelp/mrjob/blob/master/mrjob/emr.py).)
 
 Some other switches that `_spark_submit_args()` could potentially add to the command line include:
 
