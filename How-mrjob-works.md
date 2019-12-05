@@ -225,7 +225,7 @@ Some other switches that `_spark_submit_args()` could potentially add to the com
  * An `--archives` switch for archives that are meant to be uploaded to the working directory
  * `--py-files`, for Python packages added (set with mrjob's own `--py-files` switch)
 
-It's pretty common for mrjob to run Spark scripts with `--py-files /path/to/mrjob.zip`, ensuring they have access to a copy of the mrjob library. The only reason this doesn't happen on mrjob is that we have bootstrap scripts (see below).
+It's pretty common for mrjob to run Spark scripts with `--py-files /path/to/mrjob.zip`, ensuring they have access to a copy of the mrjob library. The only reason this doesn't happen on EMR is that we install a copy of mrjob on the cluster at bootstrap time (see below).
 
 ## 3. launch and monitor the job
 
@@ -267,7 +267,7 @@ Some things to note:
  * `ReleaseLabel`: set based on our `--image-version 5.10.0` on the command line
  * `Steps`: empty because we will do this later
 
-Finally, `BootstrapScripts` tell EMR to run a script on each host as root before running any steps. In this case, it's a script that installs mrjob, and it looks like this:
+Finally, `BootstrapActions` tell EMR to run a script on each host as root before running any steps. In this case, it's a script that installs mrjob, and it looks like this:
 
 ```sh
   #!/bin/sh -x
