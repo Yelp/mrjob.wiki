@@ -403,7 +403,7 @@ This command line to run Hadoop is created by `self._hadoop_streaming_jar_args()
 
 ### how mappers run
 
-Just like the way `run_spark()` gets called when a MRJob runs inside of Spark, when Hadoop streaming runs your script as a mapper `run_mapper()` in [mrjob/job.py](https://github.com/Yelp/mrjob/blob/master/mrjob/job.py) gets called (and same for `run_reducer()` and `run_combiner()`). If you trace through the code for `run_reducer()`, you'll see that mrjob uses `itertools.groupby()` to present all the values corresponding to one key as a stream of data.
+Hadoop Streaming runs your script with `--mapper`, `run_mapper()` in [mrjob/job.py](https://github.com/Yelp/mrjob/blob/master/mrjob/job.py) gets called, and it in turn runs your mapper method once for each line. Similarly, when Hadoop Streaming runs your script with `--reducer`, `run_reducer()` gets called (same for `--combiner` and `run_combiner()`), and your `reducer()` method gets run once for each key. If you trace through the code, you'll see that mrjob ultimately uses `itertools.groupby()` to present all the values corresponding to one key as a stream of data.
 
 ### protocols
 
@@ -413,7 +413,30 @@ By default, the initial mapper receives the raw line, and from then on out, ever
 
 ## multi-step jobs
 
+Running a single mapper and reducer isn't all that useful for most tasks, so mrjob allows you to create multi-step jobs. From the point of view of Hadoop or Spark, these are just a series of jobs where the output directory of one step happens to be the same as the input directory of the next step.
 
+To define a multi-step `MRJob`, you re-define `self.steps()`. For example, here's the `steps()` method for `MRMostUsedWord` (in [mrjob/examples/mr_most_used_word.py](https://github.com/Yelp/mrjob/blob/master/mrjob/mr_most_used_word.py)):
+
+```python
+    def steps(self):
+        return [
+            MRStep(mapper_init=self.mapper_init,
+                   mapper=self.mapper_get_words,
+                   combiner=self.combiner_count_words,
+                   reducer=self.reducer_count_words),
+            MRStep(reducer=self.reducer_find_max_word)
+        ]
+```
+
+`MRStep` is just the class that represents a Hadoop Streaming step; you can see other step classes (including `SparkStep`) in [mrjob/step.py](https://github.com/Yelp/mrjob/blob/master/mrjob/step.py).
+
+The command lines for multi-step jobs are constructed in exactly the same way, except that commands from the second step are run with `--step-num=1` (so running `mr_most_used_word.py`
+
+You might notice `mapper_init=...`. This is just a method that takes no arguments that runs once every time the mapper script is called; in this script we use it to load a file containing stop words.
+
+It's possible to combine two different kinds of steps in a single job; for example, see [mrjob/examples/mr_jar_step_example.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_jar_step_example.py)
+
+By the way, if you don't redefine `self.steps()`, all that happens is that `MRJob`'s default step method (see [mrjob/job.py](https://github.com/Yelp/mrjob/blob/master/mrjob/job.py)) and it checks which other methods have been re-defined and returns an array. For example, if you re-define `mapper()`, the default `steps()` method returns `[MRStep(mapper=self.mapper, ...)]`.
 
 ## Hadoop JARs
 
