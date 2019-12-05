@@ -393,7 +393,7 @@ hadoop jar /path/to/streaming.jar -mapper 'python mr_word_freq_count.py --step-n
 
 Essentially, rather than our script being run with `--spark`, it's run as a mapper (`--mapper`), combiner (`--combiner`) and reducer (`-reducer`). And because of the way Hadoop Streaming works, our script literally gets run from start to finish many, many times across different nodes.
 
-* _Reordered the command line a bit to put `-mapper` first. Also, on EMR, `hadoop jar /path/to/streaming.jar` is actually wrapped by a script named `hadoop-streaming`._
+\* _Reordered the command line a bit to put `-mapper` first. Also, on EMR, `hadoop jar /path/to/streaming.jar` is actually wrapped by a script named `hadoop-streaming`._
 
 This command line is created by `self._hadoop()`
 
