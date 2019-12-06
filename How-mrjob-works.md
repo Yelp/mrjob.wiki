@@ -431,9 +431,28 @@ By the way, if you don't redefine `self.steps()`, all that happens is that `MRJo
 
 ## Hadoop JARs
 
+Hadoop Streaming is actually just one of many JARs you can run. If you have good knowledge of Hadoop and Java, you can actually write your own JARs, which potentially run much faster.
+
+If you define a `MRJob` with a `JarStep`, it just constructs a command line like `hadoop jar your.jar <args>`. It's also up to you to decide what, if any arguments your JAR receives. You can use the constants `INPUT`, `OUTPUT`, and `GENERIC_ARGS` to stand for the input files or directory, the output directory, and any generic Hadoop arguments (e.g. `-D` for configuration properties). Here's some example code from [mrjob/examples/mr_jar_step_example.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_jar_step_example.py) that constructs a `JarStep`:
+
+```python
+jar_step = JarStep(
+    jar='file:///usr/lib/hadoop-mapreduce/hadoop-mapreduce-examples.jar',
+    args=['wordcount', GENERIC_ARGS, INPUT, OUTPUT],
+)
+```
+
+When mrjob runs a `JarStep`, it doesn't need to upload your `MRJob` script. If the JAR is a local file (not a URI as above), it will ensure that the JAR gets uploaded.
+
 ## Spark scripts and JARs
 
+Similarly, `spark-submit` can run any Python script or Spark JAR, not just MRJob scripts. You can run a regular old Spark script by defining a `SparkScriptStep`, and similarly, you can run a Spark JAR by defining a `SparkJarStep`.
+
+If all you want to do is run a Spark script on EMR or some other platform mrjob supports, you don't even need to make a script; you can just run `mrjob spark-submit ...` as a drop-in replacement for `spark-submit` (code for this is in [mrjob/tools/spark_submit.py](https://github.com/Yelp/mrjob/blob/master/mrjob/tools/spark_submit.py)).
+
 ## passthrough arguments
+
+
 
 # The runner class hierarchy
 
