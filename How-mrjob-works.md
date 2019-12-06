@@ -347,7 +347,7 @@ Back in 2010 when mrjob was first released, there was no mainstream big data sol
 
 ### Hadoop Streaming in a nutshell
 
-Hadoop Streaming jobs generally operate on lines of data, which may be spread across multiple input files. A Hadoop Streaming job has one mapper command, and one reducer command. These commands take in lines through standard input, and output lines through standard output.
+Hadoop Streaming jobs generally operate on lines of data, which may be spread across multiple input files. A Hadoop Streaming job has no more than one mapper command, and no more than one reducer command. These commands take in lines through standard input, and output lines through standard output.
 
 First data is divided up and the mapper command is run on each. Then the resulting lines are shuffled and sorted by key (which is just the part of the line before the first TAB character). Finally, the shuffled and sorted lines are divided up between reducers in such a way that all lines with the same key are adjacent and are processed by the same reducer.
 
@@ -372,7 +372,7 @@ The `mapper()` method is concerned with finding the words in a line. For example
 
 The job of the `reducer()` method is to collect all the words and sum together their counts. For example, `reducer()` here will be called exactly once with `word` set to `"go"` and `counts` being a stream of `1`s (at least two, plus some from other lines).
 
-If you're reading the source code of the job, you may notice there is also a `combiner()` method. A combiner is essentially an optional mini-reducer that runs before the shuffle and sort step. Essentially, several mappers will process data on one node (one computer, basically), and the combiner can reduce the size of the data on that one node before shipping it off to others.
+If you're reading the source code of the job, you may notice there is also a `combiner()` method. A combiner is essentially an optional mini-reducer that runs before the shuffle-and-sort step. Essentially, several mappers will process data on one node (one computer, basically), and the combiner can reduce the size of the data on that one node before shipping it off to others.
 
 ### command lines
 
@@ -382,7 +382,7 @@ If you run `mr_word_freq_count.py` on EMR (or some other Hadoop cluster):
 python mr_word_freq_count.py -r emr -v input1.txt input2.txt
 ```
 
-mrjob will construct a command line something like this*:
+mrjob will construct a command line something like this:
 
 ```sh
 hadoop jar /path/to/streaming.jar -mapper 'python mr_word_freq_count.py --step-num=0 --mapper' -combiner 'python mr_word_freq_count.py --step-num=0 --combiner' -reducer 'python mr_word_freq_count.py --step-num=0 --reducer' -files s3://bucket/path/to/tmp/mr_word_freq_count.py -input s3://bucket/path/to/tmp/input1.txt -input bucket/path/to/tmp/input2.txt -output s3://bucket/path/to/tmp/output/ 
@@ -390,15 +390,19 @@ hadoop jar /path/to/streaming.jar -mapper 'python mr_word_freq_count.py --step-n
 
 Essentially, rather than our script being run with `--spark`, it's run as a mapper (`--mapper`), combiner (`--combiner`) and reducer (`-reducer`). And because of the way Hadoop Streaming works, our script literally gets run from start to finish many, many times across different nodes.
 
-This command line to run Hadoop is created by `self._hadoop_streaming_jar_args()` in [mrjob/bin.py](https://github.com/Yelp/mrjob/blob/master/mrjob/bin.py). You can trace through most of the methods it calls in **mrjob/bin.py** as well.
+This command line to run Hadoop is created by `self._hadoop_streaming_jar_args()` in [mrjob/bin.py](https://github.com/Yelp/mrjob/blob/master/mrjob/bin.py). Most of the methods it calls are in that file as well.
 
-### how mappers run
+### how mappers and reducers run
 
-Hadoop Streaming runs your script with `--mapper`, `run_mapper()` in [mrjob/job.py](https://github.com/Yelp/mrjob/blob/master/mrjob/job.py) gets called, and it in turn runs your mapper method once for each line. Similarly, when Hadoop Streaming runs your script with `--reducer`, `run_reducer()` gets called (same for `--combiner` and `run_combiner()`), and your `reducer()` method gets run once for each key. If you trace through the code, you'll see that mrjob ultimately uses `itertools.groupby()` to present all the values corresponding to one key as a stream of data.
+When Hadoop Streaming runs your script with `--mapper`, `run_mapper()` in [mrjob/job.py](https://github.com/Yelp/mrjob/blob/master/mrjob/job.py) gets called, and it in turn runs your mapper method once for each line.
+
+Similarly, when Hadoop Streaming runs your script with `--reducer`, `run_reducer()` gets called, and your `reducer()` method gets run once for each key. If you trace through the code, you'll see that mrjob ultimately uses `itertools.groupby()` to present all the values corresponding to one key as a stream of data.
+
+From your `MRJob`'s point of view, combiners work basically the same way as reducers (script gets called with `--combiner`, calls `run_combiner()`).
 
 ### protocols
 
-Unlike Spark, which is aware of Python data structures, Hadoop Streaming just operates on lines. So mrjob offers protocols to convert Python data structures to and from lines.
+Unlike Spark, which is aware of Python data structures, Hadoop Streaming just operates on lines. So mrjob offers _protocols_ to convert Python data structures to and from lines.
 
 By default, the initial mapper receives the raw line, and from then on out, everything is encoded as JSON. You can change this by setting `INPUT_PROTOCOL`, `OUTPUT_PROTOCOL`, and/or `INTERNAL_PROTOCOL` to a protocol class in your `MRJob` class definition. You can see several protocols in [mrjob/protocol.py](https://github.com/Yelp/mrjob/blob/master/mrjob/protocol.py); for example, you can use pickle instead of JSON.
 
@@ -462,7 +466,7 @@ If all you want to do is run a Spark script on EMR or some other platform mrjob 
 
 Hadoop Streaming jobs can set Hadoop input and output formats, in order to read input or write output in special ways.
 
-For example, [mrjob/examples/mr_nick_nack.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_nick_nack.py) is basically a word frequency count job, but it sets `HADOOP_OUTPUT_FORMAT = 'nicknack.MultipleValueOutputFormat'` so that output is divided into separate directories based on the first letter of the word. It also sets `LIBJARS` to ensure that the jar containing `MultipleValueOutputFormat` is automatically uploaded into Hadoop Streaming.
+For example, [mrjob/examples/mr_nick_nack.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_nick_nack.py) is basically a word frequency count job, but it sets `HADOOP_OUTPUT_FORMAT = 'nicknack.MultipleValueOutputFormat'` so that output is divided into separate directories based on the first letter of the word. It also sets `LIBJARS` to ensure that the JAR containing `MultipleValueOutputFormat` is automatically uploaded into Hadoop Streaming.
 
 ## input manifests
 
@@ -544,23 +548,23 @@ Here's what the entire runner class hierarchy looks like:
 
 ![mrjob runner class hierarchy](https://raw.githubusercontent.com/Yelp/mrjob/master/docs/runner-class-hierarchy.jpg)
 
-If you're trying to make a change to runner code, here's a rough guide to where to look.
+If you're trying to make a change to runner code, here's a rough guide to where to look:
 
 ### BinMRJobRunner
 
-`BinMRJobRunner` (in [mrjob/bin.py](https://github.com/Yelp/mrjob/blob/master/mrjob/bin.py) contains the bulk of shared runner code that involves launching subprocesses or creating command lines. Basically, if every runner but `InlineMRJobRunner` needs a certain feature, you'll find it here.
+`BinMRJobRunner` (in [mrjob/bin.py](https://github.com/Yelp/mrjob/blob/master/mrjob/bin.py)) contains the bulk of shared runner code that involves launching subprocesses or creating command lines. Basically, if every runner but `InlineMRJobRunner` needs a certain feature, you'll find it here.
 
 ### MRJobRunner
 
-Code common to *all* runners, is usually found in the base `MRJobRunner` class (in [mrjob/runner.py](https://github.com/Yelp/mrjob/blob/master/mrjob/runner.py)).
+Code common to *all* runners is found in the base `MRJobRunner` class (in [mrjob/runner.py](https://github.com/Yelp/mrjob/blob/master/mrjob/runner.py)).
 
 ### SimMRJobRunner
 
-`SimMRJobRunner` (in [mrjob/sim.py](https://github.com/Yelp/mrjob/blob/master/mrjob/sim.py) contains nearly all the code that powers `-r inline` and `-r local`. This handles running mappers and reducers, setting up fake Hadoop working directories and configuration properties, etc.
+`SimMRJobRunner` (in [mrjob/sim.py](https://github.com/Yelp/mrjob/blob/master/mrjob/sim.py)) contains nearly all the code that powers `-r inline` and `-r local`. This handles running mappers and reducers, setting up fake Hadoop working directories and configuration properties, etc.
 
 ### LogInterpretationMixin
 
-`LogInterpretationMixin` (in [mrjob/logs/mixin.py](https://github.com/Yelp/mrjob/blob/master/mrjob/logs/mixin.py)) handles downloading and parsing logs created by the job. Note that `SparkMRJobRunner` doesn't inherit from `LogInterpretationMixin` because it only parses the output of the `spark-submit` command, which it parse directly with other code in `[mrjob/logs/](https://github.com/Yelp/mrjob/blob/master/mrjob/logs/)`.
+`LogInterpretationMixin` (in [mrjob/logs/mixin.py](https://github.com/Yelp/mrjob/blob/master/mrjob/logs/mixin.py)) handles downloading and parsing logs created by the job. Note that `SparkMRJobRunner` doesn't inherit from `LogInterpretationMixin` because it only parses the output of the `spark-submit` command, which it parse directly with other code in [mrjob/logs/](https://github.com/Yelp/mrjob/blob/master/mrjob/logs/).
 
 ### HadoopInTheCloudJobRunner
 
