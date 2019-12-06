@@ -568,10 +568,22 @@ Code common to *all* runners, is usually found in the base `MRJobRunner` class (
 
 # The Spark harness
 
+As noted above, the mrjob library is older than Spark. What are users supposed to do with their old Hadoop Streaming `MRJob` scripts if they migrate to a Hadoop-free Spark solution, such as Spark on Mesos?
 
+Hadoop Streaming `MRJob` scripts are essentially just a description, in Python, of how to transform data. It turns out that everything you can do in Hadoop Streaming, you can also do in Spark.
 
-# setup scripts and other magic
+When `MRJobSparkRunner` wants to run a Hadoop Streaming job, the Spark script it actually runs is [mrjob/spark/harness.py](https://github.com/Yelp/mrjob/blob/master/mrjob/spark/harness.py), which we call the Spark harness. This script just needs to know the name of your `MRJob` class, and simplified JSON version of your job's steps, which `MRJobSparkRunner` passes through as part of harness.py's command line.
 
+At this point the harness calls your job's mappers, reducers, etc. It doesn't actually call `run_mapper()`, but instead calls `map_pairs()` a method that `run_mapper()` calls (see [mrjob/job.py](https://github.com/Yelp/mrjob/blob/master/mrjob/job.py)). Similarly, there are `reduce_pairs()` and `combine_pairs()`.
+
+As magical as it is, the source code for [mrjob/spark/harness.py](https://github.com/Yelp/mrjob/blob/master/mrjob/spark/harness.py) is pretty straightforward; it's only long because it covers nearly every edge case needed by real `MRJob`s.
+
+The main thing that's tricky is that Hadoop's concept of a reducer is much more heavyweight than Spark's, so we actually use `rdd.mapPartitions()` to simulate reducers. In fact, Spark's "reduce" concept has much more in common with Hadoop's combiners, so there's a special code path (using `rdd.combineByKey()`) to make use of combiners if they're defined.
+
+In general, Hadoop Streaming `MRJob`s tend to run faster in the Spark harness than in actual Hadoop Streaming. Hadoop Streaming retains two main advantages:
+
+ * it can run arbitrary commands (e.g. `grep`). (Spark probably *could* do this, but then we'd be literally turning Spark into Hadoop Streaming.)
+ * it has no limit on reducer size. In Hadoop Streaming, all the values for one reducer key go into a file, and as long as your job doesn't load them all into memory, it can handle arbitrarily many. In contrast, Spark is all about loading stuff into memory, so if you have a particularly "lumpy" dataset, Spark may choke on it before your code gets to run.
 
 
 
