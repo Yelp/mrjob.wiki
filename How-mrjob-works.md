@@ -578,7 +578,7 @@ At this point the harness calls your job's mappers, reducers, etc. It doesn't ac
 
 As magical as it is, the source code for [mrjob/spark/harness.py](https://github.com/Yelp/mrjob/blob/master/mrjob/spark/harness.py) is pretty straightforward; it's only long because it covers nearly every edge case needed by real `MRJob`s.
 
-The main thing that's tricky is that Hadoop's concept of a reducer is much more heavyweight than Spark's, so we actually use `rdd.mapPartitions()` to simulate reducers. In fact, Spark's "reduce" concept has much more in common with Hadoop's combiners, so there's a special code path (using `rdd.combineByKey()`) to make use of combiners if they're defined.
+The main thing that's tricky is that Hadoop's concept of a reducer is much more heavyweight than Spark's, so we actually use `rdd.mapPartitions()` to simulate reducers. Hadoop's combiners are a better fit for Spark's lightweight paradigm, so there's a special code path (using `rdd.combineByKey()`) to make use of combiners if they're defined.
 
 In general, Hadoop Streaming `MRJob`s tend to run faster in the Spark harness than in actual Hadoop Streaming. Hadoop Streaming retains two main advantages:
 
