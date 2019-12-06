@@ -402,6 +402,14 @@ Unlike Spark, which is aware of Python data structures, Hadoop Streaming just op
 
 By default, the initial mapper receives the raw line, and from then on out, everything is encoded as JSON. You can change this by setting `INPUT_PROTOCOL`, `OUTPUT_PROTOCOL`, and/or `INTERNAL_PROTOCOL` to a protocol class in your `MRJob` class definition. You can see several protocols in [mrjob/protocol.py](https://github.com/Yelp/mrjob/blob/master/mrjob/protocol.py); for example, you can use pickle instead of JSON.
 
+## command steps
+
+Hadoop Streaming can run any command as a mapper or reducer, not just your `MRJob` script. You can leverage this by re-defining `mapper_cmd()` or `reducer_cmd()` (or for that matter, `combiner_cmd()`). For example, [mrjob/examples/mr_grep.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_grep.py) does this. When you run the script, it'll make a command line like:
+
+```sh
+hadoop jar streaming.jar -mapper 'grep -e <expression>'
+```
+
 ## multi-step jobs
 
 Running a single mapper and reducer isn't all that useful for most tasks, so mrjob allows you to create multi-step jobs. From the point of view of Hadoop or Spark, these are just a series of jobs where the output directory of one step happens to be the same as the input directory of the next step.
@@ -450,17 +458,107 @@ Similarly, `spark-submit` can run any Python script or Spark JAR, not just MRJob
 
 If all you want to do is run a Spark script on EMR or some other platform mrjob supports, you don't even need to make a script; you can just run `mrjob spark-submit ...` as a drop-in replacement for `spark-submit` (code for this is in [mrjob/tools/spark_submit.py](https://github.com/Yelp/mrjob/blob/master/mrjob/tools/spark_submit.py)).
 
+## hadoop input and output formats
+
+Hadoop Streaming jobs can set Hadoop input and output formats, in order to read input or write output in special ways.
+
+For example, [mrjob/examples/mr_nick_nack.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_nick_nack.py) is basically a word frequency count job, but it sets `HADOOP_OUTPUT_FORMAT = 'nicknack.MultipleValueOutputFormat'` so that output is divided into separate directories based on the first letter of the word. It also sets `LIBJARS` to ensure that the jar containing `MultipleValueOutputFormat` is automatically uploaded into Hadoop Streaming.
+
+## input manifests
+
+Sometimes you want to run a job that processes files rather than lines. `MRJob` makes this easy for you; just define `mapper_raw()` in your job (or make a step like `MRStep(mapper_raw=...)`) and it'll pass the path of a local copy of the file, and its URI on S3 or wherever it's stored.
+
+For example, [mrjob/examples/mr_phone_to_url.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_phone_to_url.py) uses this feature to parse WARC files, which encode webpages using a multi-line format.
+
+What's going on behind the scenes is that the "input" that Hadoop Streaming sees is a list of URIs of files, and then it sets your script's Hadoop input format to `NLineInputFormat`, so that each mapper only receives the URI of one file.
+
+Your script still gets called with `--mapper --step-num=...`; just `run_mapper()` does something slightly different when the script runs.
+
 ## passthrough arguments
 
+You can add your own custom switches to your job, and they'll get passed through to your script when it runs inside Spark or Hadoop.
 
+For example, [mrjob/examples/mr_text_classifier.py](https://github.com/Yelp/mrjob/blob/master/mr_text_classifier.py) uses `self.add_passthru_arg()` to add a `--min-df` (document frequency) switch to the job:
+
+```python
+    def configure_args(self):
+        super(MRTextClassifier, self).configure_args()
+
+        self.add_passthru_arg(
+            '--min-df', dest='min_df', default=2, type=int,
+            help=('min number of documents an n-gram must appear in for us to'
+                  ' count it. Default: %(default)s'))
+
+        ...
+```
+
+Now, the commands that Hadoop Streaming runs will include `--min-df` (`-mapper 'mr_text_classifier.py --mapper --step-num=0 --min-df=1`) if you set it. This works with `SparkStep`s as well—one reason not to just write a regular Spark script.
+
+You can also add special switches that take files as a single argument; if the file is on your local filesystem, mrjob will ensure that it gets uploaded into Spark or Hadoop. For example, [mrjob/examples/mr_most_used_word.py](https://github.com/Yelp/mrjob/blob/master/mrjob/mr_most_used_word.py) uses this to upload a custom stop words file:
+
+```python
+    def configure_args(self):
+        super(MRMostUsedWord, self).configure_args()
+
+        self.add_file_arg(
+            '--stop-words-file',
+            dest='stop_words_file',
+            default=None,
+            help='alternate stop words file. lowercase words, one per line',
+        )
+```
 
 # The runner class hierarchy
 
+So far we've only talked about running jobs on EMR. In addition to the EMR runner (in [mrjob/emr.py](https://github.com/Yelp/mrjob/blob/master/mrjob/emr.py)), there are five others:
+
+## InlineMRJobRunner (-r inline)
+
+`InlineMRJobRunner` (in [mrjob/inline.py](https://github.com/Yelp/mrjob/blob/master/mrjob/inline.py)) avoids launching subprocesses from Python, to make debugging easier. If you run a Hadoop Streaming job, it does its best to simulate a single-threaded version of Hadoop (it can't run Hadoop JARs though). If you run a Spark job, it actually runs your job through the `pyspark` library.
+
+If you don't specify the `-r` flag, this is the runner you get by default, on the assumption that you'd probably rather debug your job before running it on a cluster.
+
+## LocalMRJobRunner (-r local)
+
+`LocalMRJobRunner` (in [mrjob/local.py](https://github.com/Yelp/mrjob/blob/master/mrjob/local.py)) is like `InlineMRJobRunner`, except that it launches subprocesses. When running Hadoop Streaming jobs, it's essentially a poor man's Hadoop; it uses all your CPUs, but has no error recovery. In addition, when launching a Spark job, it uses a `local-cluster[...]` Spark master, which is a better way to test out complex jobs locally.
+
+## HadoopJobRunner (-r hadoop)
+
+The Hadoop runner (in [mrjob/hadoop.py](https://github.com/Yelp/mrjob/blob/master/mrjob/hadoop.py)) is designed to work with your own Hadoop cluster. If the `hadoop` binary is in one of about six standard places, it'll find it and start launching `hadoop jar` and `hadoop fs` commands (for HDFS). It runs Spark as well, assuming by default you'll want to use the `yarn` master and HDFS.
+
+## SparkMRJobRunner (-r spark)
+
+`SparkMRJobRunner` (in [mrjob/spark/runner.py](https://github.com/Yelp/mrjob/blob/master/mrjob/spark/runner.py)) always launches jobs `spark-submit`. What's cool about this runner is that it can run Hadoop Streaming jobs as well, but it runs them in Spark! (More below about the magic behind this.)
+
+The Spark runner is, like Spark, agnostic about filesystems, and supports any filesystem supported by mrjob (local, HDFS, S3, or Google Cloud Storage).
+
+## DataprocJobRunner (-r dataproc)
+
+`DataprocJobRunner` (in [mrjob/dataproc.py](https://github.com/Yelp/mrjob/blob/master/mrjob/dataproc.py)) is like `EMRJobRunner`, except that instead of working with Amazon's Elastic MapReduce, it runs jobs on Google Cloud Dataproc.
+
+Unfortunately, `DataprocJobRunner` does not yet support Spark.
+
+## the runner class hierarchy
+
+Here's what the entire runner class hierarchy looks like:
+
 ![mrjob runner class hierarchy](https://raw.githubusercontent.com/Yelp/mrjob/master/docs/runner-class-hierarchy.jpg)
 
-[discuss especially the Spark runner]
+If you're trying to make a change to runner code, here's a rough guide to where to look.
+
+`SimMRJobRunner` (in [mrjob/sim.py](https://github.com/Yelp/mrjob/blob/master/mrjob/sim.py) contains nearly all the code that powers `-r inline` and `-r local`. This handles running mappers and reducers, setting up fake Hadoop working directories and configuration properties, etc.
+
+`BinMRJobRunner` (in [mrjob/bin.py](https://github.com/Yelp/mrjob/blob/master/mrjob/bin.py) contains the bulk of shared runner code that involves launching subprocesses or creating command lines. Basically, if every runner but `InlineMRJobRunner` needs a certain feature, you'll find it here.
+
+Code common to *all* runners, is usually found in the base `MRJobRunner` class (in [mrjob/runner.py](https://github.com/Yelp/mrjob/blob/master/mrjob/runner.py)).
+
+`LogInterpretationMixin` (in [mrjob/logs/mixin.py](https://github.com/Yelp/mrjob/blob/master/mrjob/logs/mixin.py)) handles downloading and parsing logs created by the job. Note that `SparkMRJobRunner` doesn't inherit from `LogInterpretationMixin` because it only parses the output of the `spark-submit` command, which it parse directly with other code in `[mrjob/logs/](https://github.com/Yelp/mrjob/blob/master/mrjob/logs/)`.
+
+`HadoopInTheCloudJobRunner` (in [mrjob/cloud.py](https://github.com/Yelp/mrjob/blob/master/mrjob/cloud.py)) contains some code that's specifically useful for cloud services (launching clusters, SSHing in, etc.). There is doubtless still some common code between `EMRJobRunner` and `DataprocJobRunner` that could be pushed up into this class but hasn't yet been.
 
 # The Spark harness
+
+
 
 # setup scripts and other magic
 
