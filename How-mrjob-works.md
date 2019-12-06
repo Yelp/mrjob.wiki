@@ -546,13 +546,23 @@ Here's what the entire runner class hierarchy looks like:
 
 If you're trying to make a change to runner code, here's a rough guide to where to look.
 
-`SimMRJobRunner` (in [mrjob/sim.py](https://github.com/Yelp/mrjob/blob/master/mrjob/sim.py) contains nearly all the code that powers `-r inline` and `-r local`. This handles running mappers and reducers, setting up fake Hadoop working directories and configuration properties, etc.
+### BinMRJobRunner
 
 `BinMRJobRunner` (in [mrjob/bin.py](https://github.com/Yelp/mrjob/blob/master/mrjob/bin.py) contains the bulk of shared runner code that involves launching subprocesses or creating command lines. Basically, if every runner but `InlineMRJobRunner` needs a certain feature, you'll find it here.
 
+### MRJobRunner
+
 Code common to *all* runners, is usually found in the base `MRJobRunner` class (in [mrjob/runner.py](https://github.com/Yelp/mrjob/blob/master/mrjob/runner.py)).
 
+### SimMRJobRunner
+
+`SimMRJobRunner` (in [mrjob/sim.py](https://github.com/Yelp/mrjob/blob/master/mrjob/sim.py) contains nearly all the code that powers `-r inline` and `-r local`. This handles running mappers and reducers, setting up fake Hadoop working directories and configuration properties, etc.
+
+### LogInterpretationMixin
+
 `LogInterpretationMixin` (in [mrjob/logs/mixin.py](https://github.com/Yelp/mrjob/blob/master/mrjob/logs/mixin.py)) handles downloading and parsing logs created by the job. Note that `SparkMRJobRunner` doesn't inherit from `LogInterpretationMixin` because it only parses the output of the `spark-submit` command, which it parse directly with other code in `[mrjob/logs/](https://github.com/Yelp/mrjob/blob/master/mrjob/logs/)`.
+
+### HadoopInTheCloudJobRunner
 
 `HadoopInTheCloudJobRunner` (in [mrjob/cloud.py](https://github.com/Yelp/mrjob/blob/master/mrjob/cloud.py)) contains some code that's specifically useful for cloud services (launching clusters, SSHing in, etc.). There is doubtless still some common code between `EMRJobRunner` and `DataprocJobRunner` that could be pushed up into this class but hasn't yet been.
 
