@@ -293,7 +293,7 @@ Finally, `BootstrapActions` tell EMR to run a script on each host as root before
   } 1>&2
 ```
 
-As noted above, bootstrap scripts have their own `WorkingDirMgr`, which, in the bootstrap script, become commands to download the file (`aws s3 cp ...`), and, if it's an archive, un-archive it (`tar ...`).
+As noted above, bootstrap scripts have their own instance of `WorkingDirMgr`. Its contents become commands to download the file (`aws s3 cp ...`), and, for archives, to un-archive them as well (`tar ...`).
 
 ### b. submit steps
 
