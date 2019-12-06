@@ -240,7 +240,7 @@ For most runners, steps a and b are replaced by simply running a command (`spark
 
 ### a. create a cluster
 
-Running the command-line above will cause mrjob to make an API call like this:
+Running the command-line above will cause mrjob to make an [EMR API call](https://docs.aws.amazon.com/emr/latest/APIReference/API_RunJobFlow.html) like this:
 
 ```python
 RunJobFlow(
@@ -297,7 +297,7 @@ As noted above, bootstrap scripts have their own `WorkingDirMgr`, which, in the 
 
 ### b. submit steps
 
-mrjob would then make an API call like this:
+mrjob would then make an [EMR API call](https://docs.aws.amazon.com/emr/latest/APIReference/API_AddJobFlowSteps.html) like this:
 
 ```python
 AddJobFlowSteps(
@@ -321,7 +321,7 @@ This step definition is created by `self._build_step()` in [mrjob/emr.py](https:
 
 ### c. wait for the steps to finish
 
-mrjob makes repeated `DescribeCluster` and `DescribeStep` API calls every 30 seconds or so, until your step completes or fails, or the cluster gets shut down. You can trace through the code starting at `self._wait_for_steps_to_complete()` in in [mrjob/emr.py](https://github.com/Yelp/mrjob/blob/master/mrjob/emr.py)
+mrjob makes repeated [DescribeCluster](https://docs.aws.amazon.com/emr/latest/APIReference/API_DescribeCluster.html) and [DescribeStep](https://docs.aws.amazon.com/emr/latest/APIReference/API_DescribeStep.html) API calls every 30 seconds or so, until your step completes or fails, or the cluster gets shut down. You can trace through the code starting at `self._wait_for_steps_to_complete()` in in [mrjob/emr.py](https://github.com/Yelp/mrjob/blob/master/mrjob/emr.py)
 
 If the job completes successfully, `run()` is done. At that point, your `MRJob` class (or your own batch script) might call `runner.cat_output()`.
 
