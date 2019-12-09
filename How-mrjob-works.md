@@ -611,6 +611,91 @@ In general, Hadoop Streaming `MRJob`s tend to run faster in the Spark harness th
  * it can run arbitrary commands (e.g. `grep`). (Spark probably *could* do this, but then we'd be literally turning Spark into Hadoop Streaming.)
  * it has no limit on reducer size. In Hadoop Streaming, all the values for one reducer key go into a file, and as long as your job doesn't load them all into memory, it can handle arbitrarily many. In contrast, Spark is all about loading stuff into memory, so if you have a particularly "lumpy" dataset, Spark may choke on it before your code gets to run.
 
+# Setup scripts and other magic
+
+It can sometimes be useful to be able to run another command immediately before running a Spark or Hadoop Streaming task. For example, you might want to `make` your source tree. Or, if you were feeling more ambitious, you could set up a Docker container for your task to run inside.
+
+mrjob uses [setup scripts](https://mrjob.readthedocs.io/en/stable/guides/configs-all-runners.html#option-setup) to make this happen. Setup scripts are just shell scripts that take the place of command line Hadoop Streaming or Spark is trying to run. Since the scripts eventually run the original command, Hadoop/Spark is none the wiser.
+
+## setup script syntax
+
+You can write your own setup scripts using an extended version of Hadoop's distributed cache syntax. For example, you could upload your source tree into the job's working directory and run make on it by running your job with:
+
+```sh
+--setup 'make -C /path/to/src-tree.tar.gz#src-tree/'
+```
+
+For full details about setup script syntax, look at [the setup docs](https://mrjob.readthedocs.io/en/stable/guides/configs-all-runners.html#option-setup) in the mrjob documentation. If you want to see the code that parses setup commands, look at `parse_setup_cmd()` in [mrjob/setup.py](https://github.com/Yelp/mrjob/blob/master/mrjob/setup.py).
+
+## How setup scripts run
+
+Setup scripts come in three flavors: Hadoop Streaming, Hadoop Streaming with input manifest, and Spark
+
+### Hadoop Streaming
+
+This is the original flavor of setup script. mrjob creates a script called `setup-wrapper.sh`, and prepends it to the command line for your mapper, reducer, etc. So the `-mapper` argument to your Hadoop Streaming command would look something like:
+
+```sh
+-mapper 'sh -ex setup-wrapper.sh python mr_your_job.py --mapper ...'
+```
+
+mrjob would also be responsible for ensuring that `src-tree.tar.gz` and the wrapper script itself get uploaded into the working directory, meaning that Hadoop Streaming command would also contain:
+
+```sh
+-archives /path/to/src-tree.tar.gz -files /path/to/setup-wrapper.sh
+```
+
+### Hadoop Streaming with input manifests
+
+If a job has an input manifest (see `mapper_raw()` above), it's the setup script that's responsible for downloading a local copy of the file that a task is supposed to run on. This script is named `manifest-setup.sh`.
+
+The Hadoop Streaming command line looks the same, but the end of the wrapper script is different. It first reads a single line containing the URI of the input file ($INPUT_URI), and then runs a command to download the file to a temporary location ($INPUT_PATH), uncompressing it if necessary. It then calls your task with two extra arguments, $INPUT_PATH and $INPUT_URI.
+
+Look at `_manifest_download_content()` in [mrjob/bin.py](https://github.com/Yelp/mrjob/blob/master/mrjob/bin.py) to see how this part of the script is generated.
+
+## Spark
+
+Unlike Hadoop Streaming, Spark cannot be made to run arbitrary commands. However, it does invoke Python, and so to get the effect of a setup script, we merely need to tell Spark that our wrapper script is the Python binary by setting $PYSPARK_PYTHON to point at it.
+
+To see how we do this, look at _spark_cmdenv() in [mrjob/bin.py](https://github.com/Yelp/mrjob/blob/master/mrjob/bin.py). Spark setup wrapper scripts are named `python-wrapper.sh`, so the resulting `spark-submit` command line looks the same except that it contains:
+
+```sh
+--conf spark.executorEnv.PYSPARK_PYTHON=python-wrapper.sh
+```
+
+## Generating setup scripts
+
+`make` was actually the original use case for setup scripts. In Hadoop Streaming, unpacked archives are actually shared between tasks on the same machine, so if multiple tasks ran `make` simultaneously, it could cause an error.
+
+We fixed this by adding file locking, so no two setup scripts could run at the same time on the same machine. The resulting setup script to run `make` looks something like this:
+
+```sh
+# store $PWD
+__mrjob_PWD=$PWD
+  
+# obtain exclusive file lock
+exec 9>/tmp/wrapper.lock.mr_your_script.unique_job_id
+/Users/marin/git/venv-3.7-mrjob/bin/python -c 'import fcntl; fcntl.flock(9, fcntl.LOCK_EX)'
+  
+# setup commands
+{
+   make -C src-tree
+} 0</dev/null 1>&2
+  
+# release exclusive file lock
+exec 9>&-
+  
+# run task from the original working directory
+cd $__mrjob_PWD
+"$@"
+```
+
+The above shell script is generated by `_setup_wrapper_script_content()` in [mrjob/bin.py](https://github.com/Yelp/mrjob/blob/master/mrjob/bin.py), which is called by `_write_setup_script()` (same module).
+
+This code path is actually used for all three setup script types. See `_create_setup_wrapper_scripts()` (also same module) to see the various ways `_write_setup_script()` is called.
+
+
+
 
 
 
