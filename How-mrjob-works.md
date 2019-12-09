@@ -570,6 +570,24 @@ Code common to *all* runners is found in the base `MRJobRunner` class (in [mrjob
 
 `HadoopInTheCloudJobRunner` (in [mrjob/cloud.py](https://github.com/Yelp/mrjob/blob/master/mrjob/cloud.py)) contains some code that's specifically useful for cloud services (launching clusters, SSHing in, etc.). There is doubtless still some common code between `EMRJobRunner` and `DataprocJobRunner` that could be pushed up into this class but hasn't yet been.
 
+# Runner filesystems
+
+Every runner instance has an `fs` property that allows it to perform filesystem operations. For example, an `EMRJobRunner`'s `fs` can talk to both the local filesystem and S3.
+
+mrjob's filesystem is a bit limited, as it basically only supports operations used by the library. So, for example, there are `ls()`, `cat()`, and `put()` methods, but no `get()` or `cp()`. Runners use their own filesystems fairly often; just grep the mrjob source code for `self.fs`.
+
+The full filesystem interface is defined in `Filesystem` (in [mrjob/fs/base.py](https://github.com/Yelp/mrjob/blob/master/mrjob/fs/base.py)). As a rule, nearly every filesystem method that reads from the filesystem is recursive and supports globbing.
+
+Various filesystems are defined in in [mrjob/fs/s3.py](https://github.com/Yelp/mrjob/blob/master/mrjob/fs/), with one module per filesystem. For example, `S3Filesystem` is in [mrjob/fs/s3.py](https://github.com/Yelp/mrjob/blob/master/mrjob/fs/s3.py).
+
+Runners' `fs` is always a `CompositeFilesystem`, defined in [mrjob/fs/composite.py](https://github.com/Yelp/mrjob/blob/master/mrjob/fs/composite.py).
+
+The way it works is that `runner.fs` has a list of sub-filesystems (added with `add_fs()`). Each sub-filesystem has a `can_handle_path()` method that takes a URI or local filesystem path, and returns whether that filesystem can handle it. For example, the `S3Filesystem` can handle URIs that start with `s3://`, `s3a://`, or `s3n://`, but not paths or other types of URIs. The `CompositeFilesystem` handles method calls by simply going thorough its list of filesystems until it finds one where `can_handle_path()` is `True`, and then passes the method call through to that filesystem.
+
+Filesystems can have their own methods not defined in the base interface (for example, `S3Filesystem` has a `get_bucket()` method), but they need to be accessed explicitly, for example: `runner.fs.s3.get_bucket()`.
+
+`CompositeFilesystem` has a teeny bit of magic that allows it to permanently disable a sub-filesystem if it turns out that it's not set up. For example, `SparkMRJobRunner` would like to use `S3Filesystem` to handle `s3://` URIs if S3 credentials are properly set up, but if not, it would fall back to the `HadoopFilesystem`. To see how this is set up, search for `def fs` in [mrjob/fs/spark/harness.py](https://github.com/Yelp/mrjob/blob/master/mrjob/fs/spark/harness.py).
+
 # The Spark harness
 
 As noted above, the mrjob library is older than Spark. What are users supposed to do with their old Hadoop Streaming `MRJob` scripts if they migrate to a Hadoop-free Spark solution, such as Spark on Mesos?
