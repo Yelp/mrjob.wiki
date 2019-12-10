@@ -702,9 +702,9 @@ An extremely common use of setup scripts is to get a copy of the mrjob library i
 export PYTHONPATH=$__mrjob_PWD/mrjob.zip:$PYTHONPATH
 ```
 
-The way this works is that `_py_files()` in [mrjob/bin.py](https://github.com/Yelp/mrjob/blob/master/mrjob/bin.py) calls `_create_mrjob_zip()` (same module) and appends it to the list of files it returns (you can also add Python files by running your job with something like `--py-files lib1.zip,lib2.egg`).
+The way this works is that `_py_files()` in [mrjob/bin.py](https://github.com/Yelp/mrjob/blob/master/mrjob/bin.py) calls `_create_mrjob_zip()` (same module) and appends it to the list of files it returns (which comes from running your job with something like `--py-files lib1.zip,lib2.egg`).
 
-`_create_setup_wrapper_scripts()` calls `_py_files_setup()` (both of these are in [mrjob/bin.py](https://github.com/Yelp/mrjob/blob/master/mrjob/bin.py)). `_py_file_setup()` might look a bit complex, but it's essentially adding a parsed version of:
+`_create_setup_wrapper_scripts()` calls `_py_files_setup()` (both of these are also in [mrjob/bin.py](https://github.com/Yelp/mrjob/blob/master/mrjob/bin.py)). `_py_file_setup()` might look a bit complex, but it's essentially adding a parsed version of:
 
 ```sh
 export PYTHONPATH=mrjob.zip#:$PYTHONPATH
