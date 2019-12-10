@@ -657,7 +657,7 @@ Look at `_manifest_download_content()` in [mrjob/bin.py](https://github.com/Yelp
 
 Unlike Hadoop Streaming, Spark cannot be made to run arbitrary commands. However, it does invoke Python, and so to get the effect of a setup script, we merely need to tell Spark that our wrapper script is the Python binary by setting $PYSPARK_PYTHON to point at it.
 
-To see how we do this, look at _spark_cmdenv() in [mrjob/bin.py](https://github.com/Yelp/mrjob/blob/master/mrjob/bin.py). Spark setup wrapper scripts are named `python-wrapper.sh`, so the resulting `spark-submit` command line looks the same except that it contains:
+To see how we do this, look at `_spark_cmdenv()` in [mrjob/bin.py](https://github.com/Yelp/mrjob/blob/master/mrjob/bin.py). Spark setup wrapper scripts are named `python-wrapper.sh`, so the resulting `spark-submit` command line looks the same except that it contains:
 
 ```sh
 --conf spark.executorEnv.PYSPARK_PYTHON=python-wrapper.sh
