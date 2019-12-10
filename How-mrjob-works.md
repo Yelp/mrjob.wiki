@@ -653,7 +653,7 @@ The Hadoop Streaming command line looks the same, but the end of the wrapper scr
 
 Look at `_manifest_download_content()` in [mrjob/bin.py](https://github.com/Yelp/mrjob/blob/master/mrjob/bin.py) to see how this part of the script is generated.
 
-## Spark
+### Spark
 
 Unlike Hadoop Streaming, Spark cannot be made to run arbitrary commands. However, it does invoke Python, and so to get the effect of a setup script, we merely need to tell Spark that our wrapper script is the Python binary by setting $PYSPARK_PYTHON to point at it.
 
