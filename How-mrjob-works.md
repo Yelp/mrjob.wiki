@@ -142,7 +142,7 @@ Most jobs need certain files to appear in the working directories of their tasks
 
 As far as Hadoop and Spark are concerned, there are basically two kinds of things you might want to make available to your job: **files** (which are basically any type of file, but just one), and **archives**, which start life as tarballs but get unpacked as directories inside Hadoop and Spark.
 
-Both files and archives are tracked by `self._working_dir_mgr`, which is defined for all runners, and is an instance of `WorkingDirManager` (also defined in [mrjob/setup.py](https://github.com/Yelp/mrjob/blob/master/mrjob/setup.py)). `WorkingDirManager` is basically a map from the paths or URIs of files to the name they should have in the working directory. It takes care of finding unique names for files, and tracks whether they should be considered files or archives.
+Both files and archives are tracked by `self._working_dir_mgr`, which is defined for all runners, and is an instance of `WorkingDirManager` (also defined in [mrjob/setup.py](https://github.com/Yelp/mrjob/blob/master/mrjob/setup.py)). `WorkingDirManager` is essentially a map from the paths or URIs of files to the name they should have in the working directory. It also takes care of finding unique names for files, and tracks whether they should be treated as files or archives.
 
 Files get added to `self._working_dir_mgr` all over the code, generally at the point that they are first created or identified. For example, on most runners, we create a copy of the mrjob library (`self._create_mrjob_zip()`, defined in [mrjob/bin.py](https://github.com/Yelp/mrjob/blob/master/mrjob/bin.py)) and then immediately add it to the relevant runner. This can look a bit like "spaghetti code", but it allows us to separate tracking files (by adding them to the appropriate manager) from uploading them.
 
@@ -154,7 +154,7 @@ In addition to **files** and **archives**, MRJob also supports **dirs**, which a
 
 ### uploading files
 
-Hadoop can't actually "see" most files on your local filesystem when running the job; you have to upload them to HDFS first. Similarly, with EMR and other cloud services, you have to put local files into cloud storage (e.g. S3).
+Hadoop can't actually "see" most files on your local filesystem when running the job; you have to upload them to HDFS first. Similarly, with EMR and other cloud services, you usually have to put local files into cloud storage (e.g. S3).
 
 Uploading is handled by `self._upload_local_files()`, defined in [mrjob/runner.py](https://github.com/Yelp/mrjob/blob/master/mrjob/runner.py), and called by every runner that runs a job remotely.
 
@@ -192,25 +192,27 @@ The short answer is that files that are supposed to end up in the working direct
 
 The long answer is that Spark is somewhat more limited than Hadoop when it comes to placing files in a job's working directory.
 
-On Hadoop, when you place a file in a job's working directory, you can also specify a different name for it. On the command line, it looks like adding a switch like this:
+On Hadoop, when you place a file in a job's working directory, you can also specify a different name for it. On the command line, it's just a switch like this:
 
 ```
 -files hdfs:///path/to/foo#bar
 ```
 
-The `#` followed by a name is called _distributed cache_ syntax.
+The `#bar` tells Hadoop that the `hdfs:///path/to/foo` should appear in the job's working directory with the name `bar`.
 
-Whereas on Spark (unless you're running Spark on YARN, which is basically Hadoop), there isn't the ability to rename files. The best you can do is give the filename:
+On Spark (unless you're running Spark on YARN, which is basically Hadoop), there isn't the ability to rename files. The best you can do is give the path or URI:
 
 ```
 --files hdfs:///path/to/foo
 ```
 
+And Spark will copy it into your job's working directory, with the same name.
+
 What that means is if we're using (non-YARN) Spark, and you have a file named `foo` that you'd to like to be named `bar` in the job's working directory, there better be a copy of it named `bar` on HDFS or wherever you're pointing Spark to. This place is the working directory mirror.
 
 Note that even though `self._copy_files_to_wd_mirror()` is called from `_add_job_files_for_upload()`, it actually works for remote files as well. For example, if you launched a Spark job from mrjob with `--files hdfs://path/to/foo#bar`, mrjob would actually copy that file (`foo`) to `hdfs://path/to/wd-mirror/bar` so that it'll have the right now in Spark.
 
-For the sake of code simplicity, mrjob will create and manager a working dir mirror whenever you have to copy files to a remote location, even if you're not running a Spark job.
+For the sake of code simplicity, mrjob will create and manager a working dir mirror whenever you have to copy files to a remote location, even if you're not running a Spark job. It also creates a working directory mirror when running jobs on Spark locally, though it's a bit more selective about what gets copied into there (basically, just files that need to be renamed).
 
 Why doesn't the working dir mirror contain archives? It turns out that (non-YARN) Spark doesn't support archives at all, so there's no value in placing them in the working dir mirror. That's why `_add_job_files_for_upload()`, above, added them to `self._upload_mgr`.
 
