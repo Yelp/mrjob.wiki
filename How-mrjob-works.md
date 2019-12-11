@@ -136,7 +136,7 @@ For example, to run our job in the cloud on EMR, we not only have to instruct EM
 
 The `MRJobRunner`'s `run()` method (in [mrjob/runner.py](https://github.com/Yelp/mrjob/blob/master/mrjob/runner.py)) is where to start when tracing the code. Many of the details are handled by each runner subclass's `_run()` method (note the underscore). These are all a bit different, but there are some important commonalities.
 
-### tracking files needed by the job
+### WorkingDirManager
 
 Most jobs need certain files to appear in the working directories of their tasks (Hadoop) or executors (Spark). 
 
