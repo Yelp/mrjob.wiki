@@ -188,7 +188,7 @@ If you looked carefully at `_add_job_files_for_upload()`, you'd notice that it a
 
 Why not?
 
-The short answer is that files that are supposed to end up in the working directory are uploaded to a different directory, called the working directory mirror. This is handled by `self._copy_files_to_wd_mirror()` (defined in [mrjob/runner.py](https://github.com/Yelp/mrjob/blob/master/mrjob/runner.py), which is called by `self._upload_local_files()`.
+The short answer is that files that are supposed to end up in the working directory are uploaded to a different directory, called the working directory mirror. This is handled by `self._copy_files_to_wd_mirror()` (defined in [mrjob/runner.py](https://github.com/Yelp/mrjob/blob/master/mrjob/runner.py)), which is called by `self._upload_local_files()`.
 
 The long answer is that Spark is somewhat more limited than Hadoop when it comes to placing files in a job's working directory.
 
