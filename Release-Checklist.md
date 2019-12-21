@@ -25,7 +25,7 @@
 * build docs, and proofread changes:
   * `pip install -r docs/requirements.txt; python setup.py build_sphinx`
 * push to GitHub: `git push upstream master`
-* double-check that tests pass (either wait for [Travis CI](https://travis-ci.org/Yelp/mrjob?branch=master), or run `tox`)
+* double-check that tests pass (wait for [Travis CI](https://travis-ci.org/Yelp/mrjob?branch=master))
 * tag on GitHub:
   * `git tag -a v0.x.y` (copy tag contents from `CHANGES.txt`)
   * `git push upstream v0.x.y`
