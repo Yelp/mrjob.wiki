@@ -793,8 +793,7 @@ Because it's expensive to run a cluster forever, every cluster used in pooling h
 
 To get around this race condition, mrjob is able to detect when a pooled cluster self-terminated and re-launch the job. If this happens, `self._wait_for_step_to_complete()` raises a `_PooledClusterSelfTerminatedException`, which is caught by `self._finish_run()`, causing it to call `self._relaunch()`.
 
-To learn more about how pooling fits into the mrjob code, grep for `'pool_clusters'` (the name of the option that enables this feature). 
-
+To learn more about how pooling fits into the mrjob code, grep for `'pool_clusters'`.
 
 
 
