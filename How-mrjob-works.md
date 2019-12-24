@@ -769,6 +769,33 @@ export PYTHONPATH=mrjob.zip#:$PYTHONPATH
 
 to the list of setup commands.
 
+# cluster pooling
+
+Cluster pooling is a feature that allows mrjob to re-use the same cluster for a different job if the cluster has a similar-enough setup.
+
+This feature was added to mrjob back when AWS billed by the full hour. So, for example, if you spun up a cluster and ran a job for 20 minutes, you might as well have left the cluster running for another 40 minutes for other jobs to use, since you already paid for that time.
+
+Now that AWS bills by the second, pooling is mostly useful as a way of getting around waiting for a cluster to provision and bootstrap. This is great for development (low latency) but not so useful for production (wastes money).
+
+Pooling is somewhat of a nuisance to maintain, as every new EMR feature can potentially affect whether a cluster launched for one job is appropriate to use for another. To make things even more interesting, sometimes a cluster can be "better" than another one because it offers more CPU or memory (and an otherwise identical setup).
+
+For details about how pooling works from a user perspective (e.g. which aspects of configuration affect pooling), check out [Cluster Pooling](https://mrjob.readthedocs.io/en/stable/guides/pooling.html) in the mrjob docs.
+
+The main place pooling comes into play in the mrjob code is from `_launch_emr_job()` in [mrjob/emr.py](https://github.com/Yelp/mrjob/blob/master/mrjob/emr.py). If `self._opts['pool_clusters']` is true, we call `self._find_cluster()` (same module), which looks at idle clusters to see if any are suitable for the job.
+
+Some information about a cluster (e.g. image version) is available from the EMR API. Other information (such as the contents of files used in bootstrapping) is not; this information is rolled into a hash created by `self._pool_hash()` and attached to the cluster as a tag in `self._create_cluster()`.
+
+Because it's expensive to run a cluster forever, every cluster used in pooling has a special daemon added at bootstrap time that checks YARN to see if any jobs are running, and if none have for a certain amount of time (by default, 10 minutes), calls `sudo shutdown -h now`. The daemon is quite reliable, but it leaves open the possibility of a race condition:
+
+* job selects a pooled cluster to submit to and adds steps through the EMR API
+* before those steps are actually added to YARN, the daemon on that cluster shuts it down
+* the job fails because its cluster shut down unexpectedly
+
+To get around this race condition, mrjob is able to detect when a pooled cluster self-terminated and re-launch the job. If this happens, `self._wait_for_step_to_complete()` raises a `_PooledClusterSelfTerminatedException`, which is caught by `self._finish_run()`, causing it to call `self._relaunch()`.
+
+To learn more about how pooling fits into the mrjob code, grep for `'pool_clusters'` (the name of the option that enables this feature). 
+
+
 
 
 
