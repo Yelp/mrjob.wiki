@@ -475,7 +475,7 @@ hadoop jar streaming.jar -mapper 'grep -e <expression>'
 
 Running a single mapper and reducer isn't all that useful for most tasks, so mrjob allows you to create multi-step jobs. From the point of view of Hadoop or Spark, these are just a series of jobs where the output directory of one step happens to be the same as the input directory of the next step.
 
-To define a multi-step `MRJob`, you re-define `self.steps()`. For example, here's the `steps()` method for `MRMostUsedWord` (in [mrjob/examples/mr_most_used_word.py](https://github.com/Yelp/mrjob/blob/master/mrjob/mr_most_used_word.py)):
+To define a multi-step `MRJob`, you re-define `self.steps()`. For example, here's the `steps()` method for `MRMostUsedWord` (in [mrjob/examples/mr_most_used_word.py](https://github.com/Yelp/mrjob/blob/master/mrjob/examples/mr_most_used_word.py)):
 
 ```python
     def steps(self):
