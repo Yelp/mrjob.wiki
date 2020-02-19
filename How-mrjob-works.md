@@ -655,7 +655,7 @@ As noted above, the mrjob library is older than Spark. What are users supposed t
 
 Hadoop Streaming `MRJob` scripts are essentially just a description, in Python, of how to transform data. It turns out that everything you can do in Hadoop Streaming, you can also do in Spark.
 
-When `MRJobSparkRunner` wants to run a Hadoop Streaming job, the Spark script it actually runs is [mrjob/spark/harness.py](https://github.com/Yelp/mrjob/blob/master/mrjob/spark/harness.py), which we call the Spark harness. This script just needs to know the name of your `MRJob` class, and simplified JSON version of your job's steps, which `MRJobSparkRunner` passes through as part of harness.py's command line.
+When `SparkMRJobRunner` wants to run a Hadoop Streaming job, the Spark script it actually runs is [mrjob/spark/harness.py](https://github.com/Yelp/mrjob/blob/master/mrjob/spark/harness.py), which we call the Spark harness. This script just needs to know the name of your `MRJob` class, and simplified JSON version of your job's steps, which `SparkMRJobRunner` passes through as part of harness.py's command line.
 
 At this point the harness calls your job's mappers, reducers, etc. It doesn't actually call `run_mapper()`, but instead calls `map_pairs()` a method that `run_mapper()` calls (see [mrjob/job.py](https://github.com/Yelp/mrjob/blob/master/mrjob/job.py)). Similarly, there are `reduce_pairs()` and `combine_pairs()`.
 
